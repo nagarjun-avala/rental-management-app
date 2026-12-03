@@ -1,0 +1,59 @@
+"use client";
+import { use } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { LeaseDTO } from "@/contracts";
+import { LeaseDetails, NoticeForm } from "@/components/LeaseDetails";
+import { Button, Card, ErrorText, Loading, Page } from "@/components/ui";
+import { api } from "@/lib/api";
+import { RequireAuth } from "@/lib/auth";
+
+function LeasePage({ id }: { id: string }) {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ["lease", id], queryFn: () => api<LeaseDTO>(`/leases/${id}`) });
+  const act = useMutation({
+    mutationFn: ({ action, body }: { action: string; body?: unknown }) => api<LeaseDTO>(`/leases/${id}/${action}`, { method: "POST", json: body }),
+    onSuccess: (l) => {
+      qc.setQueryData(["lease", id], l);
+      qc.invalidateQueries({ queryKey: ["leases"] });
+    },
+  });
+
+  if (q.isLoading) return <Loading />;
+  if (q.error) return <Page><ErrorText error={q.error} /></Page>;
+  const l = q.data!;
+
+  return (
+    <Page>
+      <LeaseDetails lease={l} />
+      <ErrorText error={act.error} />
+      {l.status === "PENDING_TENANT" && (
+        <Card className="border-primary">
+          <h2 className="font-display text-xl font-bold">{l.owner.name} is waiting for your answer</h2>
+          <p className="text-muted">By accepting, you agree to the terms above. Rent is due from the lease start date.</p>
+          <div className="flex flex-wrap gap-3">
+            <Button size="lg" disabled={act.isPending} onClick={() => act.mutate({ action: "accept" })}>Accept lease</Button>
+            <Button variant="danger" disabled={act.isPending} onClick={() => act.mutate({ action: "decline" })}>Decline</Button>
+          </div>
+        </Card>
+      )}
+      {l.status === "ACTIVE" && (
+        <Card>
+          <div>
+            <h2 className="font-display text-xl font-bold">Moving out?</h2>
+            <p className="text-muted">Give at least {l.noticePeriodDays} days&apos; notice.</p>
+          </div>
+          <NoticeForm lease={l} pending={act.isPending} onSubmit={(body) => act.mutate({ action: "notice", body })} />
+        </Card>
+      )}
+    </Page>
+  );
+}
+
+export default function Page_({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  return (
+    <RequireAuth>
+      <LeasePage id={id} />
+    </RequireAuth>
+  );
+}

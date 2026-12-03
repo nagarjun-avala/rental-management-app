@@ -1,14 +1,17 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import type { ListingDTO, Paginated } from "@/contracts";
 import { ListingCard } from "@/components/ListingCard";
-import { Empty, Page } from "@/components/ui";
+import { Empty, Loading, Page } from "@/components/ui";
 import { serverGet } from "@/lib/server-api";
 import { Filters } from "./Filters";
 import { SortSelect } from "./SortSelect";
 
 export const metadata = { title: "Find a home" };
 
-export default async function SearchPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+async function SearchResults({ searchParams }: Props) {
   const sp = await searchParams;
   const params: Record<string, string> = {};
   for (const [k, v] of Object.entries(sp)) if (typeof v === "string" && v) params[k] = v;
@@ -50,5 +53,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         </section>
       </div>
     </Page>
+  );
+}
+
+export default function SearchPage({ searchParams }: Props) {
+  return (
+    <Suspense fallback={<Page><Loading /></Page>}>
+      <SearchResults searchParams={searchParams} />
+    </Suspense>
   );
 }

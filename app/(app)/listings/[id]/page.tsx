@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { formatINR, label, type ListingDTO } from "@/contracts";
-import { Avatar, Bar, Card, CardTitle, Page, SampleTag } from "@/components/ui";
+import { Avatar, Bar, Card, CardTitle, Loading, Page, SampleTag } from "@/components/ui";
 import { serverGet } from "@/lib/server-api";
 import { EnquiryBox } from "./EnquiryBox";
 
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const longDate = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 
-export default async function ListingPage({ params }: Props) {
+async function ListingContent({ params }: Props) {
   const l = await load((await params).id);
   const p = l.property;
   const photos = p.photos;
@@ -162,5 +163,13 @@ export default async function ListingPage({ params }: Props) {
         </aside>
       </div>
     </Page>
+  );
+}
+
+export default function ListingPage({ params }: Props) {
+  return (
+    <Suspense fallback={<Page><Loading /></Page>}>
+      <ListingContent params={params} />
+    </Suspense>
   );
 }

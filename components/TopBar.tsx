@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { logout } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { ThemeToggle } from "./theme";
@@ -9,9 +9,31 @@ import { Avatar, cx, Logo } from "./ui";
 
 export interface NavItem { href: string; label: string; match?: string[] }
 
+function NavLinks({ nav, path }: { nav: NavItem[]; path?: string }) {
+  const active = (n: NavItem) => path !== undefined && [n.href, ...(n.match ?? [])].some((m) => path === m || path.startsWith(m + "/"));
+
+  return (
+    <nav aria-label="Main" className="flex flex-auto flex-wrap gap-1.5">
+      {nav.map((n) => (
+        <Link
+          key={n.href}
+          href={n.href}
+          aria-current={active(n) ? "page" : undefined}
+          className={cx("rounded-lg px-3.5 py-2", active(n) ? "bg-tint font-semibold text-tintfg" : "font-medium text-muted hover:text-fg")}
+        >
+          {n.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+function PathNav({ nav }: { nav: NavItem[] }) {
+  return <NavLinks nav={nav} path={usePathname()} />;
+}
+
 /** The app's top bar: logo, main nav, role chip, theme toggle and account menu. */
 export function TopBar({ nav, role, logoHref, right }: { nav: NavItem[]; role: string; logoHref: string; right?: ReactNode }) {
-  const path = usePathname();
   const router = useRouter();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
@@ -21,24 +43,14 @@ export function TopBar({ nav, role, logoHref, right }: { nav: NavItem[]; role: s
     document.addEventListener("click", close);
     return () => document.removeEventListener("click", close);
   }, []);
-  const active = (n: NavItem) => [n.href, ...(n.match ?? [])].some((m) => path === m || path.startsWith(m + "/"));
 
   return (
     <header className="border-b border-line bg-surface">
       <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3.5 sm:px-8">
         <Logo href={logoHref} />
-        <nav aria-label="Main" className="flex flex-auto flex-wrap gap-1.5">
-          {nav.map((n) => (
-            <Link
-              key={n.href}
-              href={n.href}
-              aria-current={active(n) ? "page" : undefined}
-              className={cx("rounded-lg px-3.5 py-2", active(n) ? "bg-tint font-semibold text-tintfg" : "font-medium text-muted hover:text-fg")}
-            >
-              {n.label}
-            </Link>
-          ))}
-        </nav>
+        <Suspense fallback={<NavLinks nav={nav} />}>
+          <PathNav nav={nav} />
+        </Suspense>
         <div className="flex items-center gap-3.5">
           <span className="rounded-full border border-line px-2.5 py-1 text-xs font-semibold uppercase tracking-[.08em] text-muted">{role}</span>
           <ThemeToggle />

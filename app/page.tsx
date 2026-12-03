@@ -1,8 +1,9 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import type { ListingDTO, Paginated } from "@/contracts";
 import { ListingCard } from "@/components/ListingCard";
 import { ThemeToggle } from "@/components/theme";
-import { Gauge, Logo } from "@/components/ui";
+import { Gauge, Loading, Logo } from "@/components/ui";
 import { OWNER_APP_URL } from "@/lib/links";
 import { serverGet } from "@/lib/server-api";
 import { OWNER_CATEGORIES, TENANT_CATEGORIES } from "@/lib/demo";
@@ -20,8 +21,24 @@ const FOR_OWNERS = [
   { k: "See who you are renting to", v: "Every applicant arrives with a score and a category breakdown." },
 ];
 
-export default async function Landing() {
+async function LatestListings() {
   const latest = await serverGet<Paginated<ListingDTO>>("/listings?kind=RENT&pageSize=3", 0);
+  if (!latest.ok || latest.data.items.length === 0) return null;
+
+  return (
+    <section className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h2 className="font-display text-[34px] font-bold leading-tight">Newly listed for rent</h2>
+        <Link href="/search" className="font-semibold text-tintfg">See all homes</Link>
+      </div>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-5">
+        {latest.data.items.map((l) => <ListingCard key={l.id} l={l} />)}
+      </div>
+    </section>
+  );
+}
+
+export default function Landing() {
   return (
     <div className="text-base leading-[1.55]">
       <header className="border-b border-line bg-surface">
@@ -89,17 +106,12 @@ export default async function Landing() {
           ))}
         </div>
 
-        {latest.ok && latest.data.items.length > 0 && (
-          <section className="flex flex-col gap-5">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <h2 className="font-display text-[34px] font-bold leading-tight">Newly listed for rent</h2>
-              <Link href="/search" className="font-semibold text-tintfg">See all homes</Link>
-            </div>
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-5">
-              {latest.data.items.map((l) => <ListingCard key={l.id} l={l} />)}
-            </div>
-          </section>
-        )}
+        <Suspense fallback={<section className="flex flex-col gap-5">
+          <h2 className="font-display text-[34px] font-bold leading-tight">Newly listed for rent</h2>
+          <Loading />
+        </section>}>
+          <LatestListings />
+        </Suspense>
 
         <section id="score" className="flex flex-col gap-7">
           <div className="max-w-[70ch]">

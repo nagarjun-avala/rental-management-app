@@ -3,7 +3,10 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import type { ListingKind } from "@/contracts";
-import { Button, ButtonLink, ErrorText, Field, Input, Textarea } from "@/components/ui";
+import { ButtonLink, ErrorText, Field } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
@@ -23,12 +26,12 @@ export function EnquiryBox({ listingId, kind }: { listingId: string; kind: Listi
     return (
       <>
         <ButtonLink href={`/login?next=/listings/${listingId}`} size="lg">{cta}</ButtonLink>
-        <div className="text-[13px] text-muted">Sign in or create a free tenant account to contact the owner.</div>
+        <div className="text-[13px] text-muted-foreground">Sign in or create a free tenant account to contact the owner.</div>
       </>
     );
   if (done || send.error?.message.includes("already enquired"))
     return (
-      <div className="rounded-xl bg-tint px-4 py-3.5 text-sm text-tintfg">
+      <div className="rounded-xl bg-accent px-4 py-3.5 text-sm text-accent-foreground">
         <b>Sent.</b> The owner has your message and will get back to you. Track it on your <Link href="/dashboard" className="font-semibold underline">dashboard</Link>.
       </div>
     );
@@ -44,10 +47,10 @@ export function EnquiryBox({ listingId, kind }: { listingId: string; kind: Listi
       <>
         <Button size="lg" onClick={() => setOpen(true)}>{cta}</Button>
         <div className="flex gap-2.5">
-          <Button variant="secondary" className="flex-1" disabled title="Saved homes arrive in a later phase">Save</Button>
-          <Button variant="secondary" className="flex-1" onClick={() => setOpen(true)}>Message owner</Button>
+          <Button variant="outline" className="flex-1" disabled title="Saved homes arrive in a later phase">Save</Button>
+          <Button variant="outline" className="flex-1" onClick={() => setOpen(true)}>Message owner</Button>
         </div>
-        <div className="text-[13px] text-muted">Applying sends your message and contact details to the owner. Nothing else from your profile is shared.</div>
+        <div className="text-[13px] text-muted-foreground">Applying sends your message and contact details to the owner. Nothing else from your profile is shared.</div>
       </>
     );
 

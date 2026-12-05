@@ -3,7 +3,7 @@
  * (Phase 2 payments, Phase 3 maintenance, Phase 4 HomeTrust score).
  * Every screen that uses it shows a "Sample data" tag.
  */
-import type { Tone } from "@/components/ui";
+import type { Tone } from "@/components/common";
 
 export const DEMO_SCORE = 782;
 export const TENANT_CATEGORIES = [

@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { ButtonLink } from "./common";
 import { useAuth } from "@/lib/auth";
 import { TopBar, type NavItem } from "./TopBar";
 
@@ -22,8 +22,8 @@ export function TenantTopBar() {
       right={
         signedOut ? (
           <div className="flex items-center gap-2.5">
-            <Link href="/login" className="rounded-[10px] px-4 py-2.5 font-semibold">Sign in</Link>
-            <Link href="/register" className="rounded-[10px] bg-primary px-5 py-2.5 font-semibold text-onprimary">Get started</Link>
+            <ButtonLink href="/login" variant="ghost">Sign in</ButtonLink>
+            <ButtonLink href="/register" className="px-5">Get started</ButtonLink>
           </div>
         ) : undefined
       }

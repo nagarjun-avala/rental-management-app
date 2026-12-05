@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { ListingDTO, Paginated } from "@/contracts";
 import { ListingCard } from "@/components/ListingCard";
-import { Empty, Page } from "@/components/ui";
+import { ButtonLink, Empty, Page } from "@/components/common";
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { serverGet } from "@/lib/server-api";
 import { Filters } from "./Filters";
 import { SortSelect } from "./SortSelect";
@@ -23,7 +23,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="mb-1 font-display text-[32px] font-bold leading-tight">{what}{params.city ? ` in ${params.city}` : ""}</h1>
-          <div className="text-muted">{res.ok ? `${res.data.total} ${res.data.total === 1 ? "home matches" : "homes match"}` : " "}</div>
+          <div className="text-muted-foreground">{res.ok ? `${res.data.total} ${res.data.total === 1 ? "home matches" : "homes match"}` : " "}</div>
         </div>
         <SortSelect params={params} />
       </div>
@@ -43,8 +43,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           )}
           {res.ok && (page > 1 || page * res.data.pageSize < res.data.total) && (
             <div className="mt-6 flex justify-center gap-3">
-              {page > 1 && <Link className="rounded-[10px] border border-line bg-surface px-4 py-2.5 font-semibold" href={pageLink(page - 1)}>Previous</Link>}
-              {page * res.data.pageSize < res.data.total && <Link className="rounded-[10px] border border-line bg-surface px-4 py-2.5 font-semibold" href={pageLink(page + 1)}>Next</Link>}
+              {page > 1 && <ButtonLink variant="outline" className="bg-card" href={pageLink(page - 1)}><ChevronLeftIcon /> Previous</ButtonLink>}
+              {page * res.data.pageSize < res.data.total && <ButtonLink variant="outline" className="bg-card" href={pageLink(page + 1)}>Next <ChevronRightIcon /></ButtonLink>}
             </div>
           )}
         </section>

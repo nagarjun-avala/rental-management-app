@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { formatINR, label, type ListingDTO } from "@/contracts";
-import { Avatar, Bar, Card, CardTitle, Loading, Page, SampleTag } from "@/components/ui";
+import { Avatar, Bar, Card, CardTitle, Page, SampleTag } from "@/components/ui";
 import { serverGet } from "@/lib/server-api";
 import { EnquiryBox } from "./EnquiryBox";
+import { ReportListing } from "./ReportListing";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const longDate = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 
-async function ListingContent({ params }: Props) {
+export default async function ListingPage({ params }: Props) {
   const l = await load((await params).id);
   const p = l.property;
   const photos = p.photos;
@@ -149,6 +149,7 @@ async function ListingContent({ params }: Props) {
               </div>
             )}
             {l.status === "ACTIVE" ? <EnquiryBox listingId={l.id} kind={l.kind} /> : <p className="text-sm text-muted">This home is no longer available.</p>}
+            {l.status === "ACTIVE" && <ReportListing listingId={l.id} />}
           </Card>
 
           <Card className="gap-3.5 p-6">
@@ -163,13 +164,5 @@ async function ListingContent({ params }: Props) {
         </aside>
       </div>
     </Page>
-  );
-}
-
-export default function ListingPage({ params }: Props) {
-  return (
-    <Suspense fallback={<Page><Loading /></Page>}>
-      <ListingContent params={params} />
-    </Suspense>
   );
 }

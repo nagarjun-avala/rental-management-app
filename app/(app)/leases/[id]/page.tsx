@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, use } from "react";
+import { use } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { LeaseDTO } from "@/contracts";
 import { LeaseDetails, NoticeForm } from "@/components/LeaseDetails";
@@ -49,19 +49,11 @@ function LeasePage({ id }: { id: string }) {
   );
 }
 
-function LeaseRoute({ params }: { params: Promise<{ id: string }> }) {
+export default function Page_({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   return (
     <RequireAuth>
       <LeasePage id={id} />
     </RequireAuth>
-  );
-}
-
-export default function Page_({ params }: { params: Promise<{ id: string }> }) {
-  return (
-    <Suspense fallback={<Loading />}>
-      <LeaseRoute params={params} />
-    </Suspense>
   );
 }

@@ -1,6 +1,6 @@
 # HomeLedger tenant app
 
-Next.js (App Router) app for tenants and home buyers: search homes, read listing pages, send enquiries, report a listing, review and accept leases, give notice, and preview rent payments, repairs and the HomeTrust score. Built with **shadcn/ui** on Tailwind v4, with the HomeLedger palette in light and dark. Part of the [HomeLedger repo](../README.md); it talks to [`server/`](../server).
+Next.js (App Router) app for tenants and home buyers: search homes, read listing pages, send enquiries, report a listing, review and accept leases, give notice, pay rent (online through Razorpay, or record a payment made to the owner), see invoices and the rent statement, and preview repairs and the HomeTrust score. Built with **shadcn/ui** on Tailwind v4, with the HomeLedger palette in light and dark. Part of the [HomeLedger repo](../README.md); it talks to [`server/`](../server).
 
 ## Run it
 
@@ -39,11 +39,11 @@ Sign in with `tenant@homeledger.dev` / `password123`. This app accepts only tena
 |---|---|---|
 | `/` | Landing page | Real latest listings |
 | `/login`, `/register` | Sign in, create a tenant account | Real |
-| `/dashboard` | Greeting, rent due, HomeTrust summary, maintenance, rent ledger, enquiries, saved searches, quick search | Lease, enquiries, saved searches and listings are real; rent, score, tickets and ledger are sample (Phases 2 to 4) |
+| `/dashboard` | Greeting, rent due, HomeTrust summary, maintenance, rent ledger, enquiries, saved searches, quick search | Lease, rent due, rent ledger, enquiries, saved searches and listings are real; score and tickets are sample (Phases 3 and 4) |
 | `/search` | Find a home: filters, sort, results, save search | Real |
 | `/listings/[id]` | Listing page: photos, facts, owner, apply or enquire, report this listing | Real (owner score sample, Phase 4) |
 | `/leases/[id]` | Lease terms, parties, timeline; accept, decline, give notice | Real |
-| `/payments` | Pay rent preview | Sample, Phase 2 (uses the real lease rent when there is one) |
+| `/payments` | What's due, pay online (Razorpay Checkout, or a test dialog on the mock gateway), record a payment made to the owner, all invoices with their payments, statement | Real (Phase 2) |
 | `/maintenance` | Raise a ticket, log a repair you paid for | Sample, Phase 3 |
 | `/hometrust` | Score, history, categories | Sample, Phase 4 |
 

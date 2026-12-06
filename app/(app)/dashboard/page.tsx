@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { formatINR, label, rupeesToPaise, type EnquiryDTO, type LeaseDTO, type ListingDTO, type Paginated, type SavedSearchDTO } from "@/contracts";
+import { formatINR, label, rupeesToPaise, type EnquiryDTO, type InvoiceListDTO, type LeaseDTO, type LeaseStatementDTO, type ListingDTO, type Paginated, type SavedSearchDTO } from "@/contracts";
 import { ListingCard } from "@/components/ListingCard";
 import { ScoreSummary } from "@/components/ScoreBits";
 import { ButtonLink, Callout, Panel, PanelTitle, Empty, Page, Pill, SampleTag, Segmented, toneFor } from "@/components/common";
@@ -12,8 +12,8 @@ import { Input } from "@/components/ui/input";
 import { FormSelect } from "@/components/form-select";
 import { api } from "@/lib/api";
 import { RequireAuth, useAuth } from "@/lib/auth";
-import { DEMO_LEDGER, DEMO_TICKETS } from "@/lib/demo";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DEMO_TICKETS } from "@/lib/demo";
+import { fmtDate, InvoiceBreakdown, InvoicePill, periodLabel, StatementTable } from "@/components/billing";
 import { XIcon } from "lucide-react";
 
 const fmtDay = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
@@ -51,6 +51,46 @@ function QuickSearch() {
   );
 }
 
+function RentCard({ home, loading }: { home?: LeaseDTO; loading: boolean }) {
+  const invoices = useQuery({
+    queryKey: ["invoices", home?.id, "open"],
+    queryFn: () => api<InvoiceListDTO>(`/invoices?leaseId=${home!.id}&filter=OPEN`),
+    enabled: !!home,
+  });
+  const open = (invoices.data?.items ?? []).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const next = open[0];
+  const owed = open.reduce((s, i) => s + i.outstandingPaise, 0);
+  return (
+    <Panel className="flex-[1_1_440px] gap-5">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-xs font-semibold uppercase tracking-[.1em] text-muted-foreground">
+          {!home ? "Rent" : next ? `${periodLabel(next)} · due ${fmtDate(next.dueDate)}` : "Rent"}
+        </h2>
+        {next && <InvoicePill i={next} />}
+      </div>
+      {!home ? (
+        <Empty>{loading ? "Loading…" : "Your rent shows here once you accept a lease."}</Empty>
+      ) : next ? (
+        <>
+          <div className="tabular font-display text-[56px] font-bold leading-none">{formatINR(owed)}</div>
+          <InvoiceBreakdown i={next} />
+          {open.length > 1 && <div className="text-sm text-muted-foreground">Includes {open.length - 1} more unpaid {open.length === 2 ? "invoice" : "invoices"}.</div>}
+          <div className="flex flex-wrap items-center gap-3">
+            <ButtonLink href="/payments" size="lg">Pay rent</ButtonLink>
+            <span className="text-sm text-muted-foreground">{next.onlinePayable ? "UPI, card or net banking" : "Paid your owner directly? Record it there."}</span>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="tabular font-display text-[56px] font-bold leading-none">{formatINR(0)}</div>
+          <div className="text-muted-foreground">{invoices.isLoading ? "Loading…" : `All paid. ${formatINR(home.rentPaise + home.maintenancePaise)} a month, due on day ${home.rentDueDay}; the next invoice arrives a week before.`}</div>
+          <div><ButtonLink href="/payments" variant="outline">Payment history</ButtonLink></div>
+        </>
+      )}
+    </Panel>
+  );
+}
+
 function Dashboard() {
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -65,6 +105,7 @@ function Dashboard() {
 
   const all = leases.data?.items ?? [];
   const home = all.find((l) => l.status === "ACTIVE" || l.status === "NOTICE");
+  const statement = useQuery({ queryKey: ["statement", home?.id], queryFn: () => api<LeaseStatementDTO>(`/leases/${home!.id}/statement`), enabled: !!home });
   const offers = all.filter((l) => l.status === "PENDING_TENANT");
   const toQuery = (f: Record<string, unknown>) =>
     new URLSearchParams(Object.entries(f).map(([k, v]) => [k, Array.isArray(v) ? v.join(",") : String(v)])).toString();
@@ -93,37 +134,7 @@ function Dashboard() {
       ))}
 
       <div className="flex flex-wrap items-stretch gap-6">
-        <Panel className="flex-[1_1_440px] gap-5">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-xs font-semibold uppercase tracking-[.1em] text-muted-foreground">
-              {home ? `Rent due on day ${home.rentDueDay} of each month` : "Rent due 5 December"}
-            </h2>
-            {home ? <Pill tone="info">Online payment in Phase 2</Pill> : <SampleTag phase={2} />}
-          </div>
-          {home ? (
-            <>
-              <div className="tabular font-display text-[56px] font-bold leading-none">{formatINR(home.rentPaise + home.maintenancePaise)}</div>
-              <div className="flex flex-col">
-                <div className="flex justify-between border-t py-2.5"><span className="text-muted-foreground">Monthly rent</span><span className="tabular">{formatINR(home.rentPaise)}</span></div>
-                <div className="flex justify-between border-t py-2.5"><span className="text-muted-foreground">Maintenance</span><span className="tabular">{home.maintenancePaise ? formatINR(home.maintenancePaise) : "Included"}</span></div>
-                <div className="flex justify-between border-t py-2.5"><span className="font-semibold">Total each month</span><span className="tabular font-semibold">{formatINR(home.rentPaise + home.maintenancePaise)}</span></div>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="tabular font-display text-[56px] font-bold leading-none">₹28,500</div>
-              <div className="flex flex-col">
-                <div className="flex justify-between border-t py-2.5"><span className="text-muted-foreground">Monthly rent</span><span className="tabular">₹30,000</span></div>
-                <div className="flex justify-between border-t py-2.5"><span className="text-muted-foreground">Repair credit, geyser (approved 24 Nov)</span><span className="tabular font-semibold text-accent-foreground">−₹1,500</span></div>
-                <div className="flex justify-between border-t py-2.5"><span className="font-semibold">Net due</span><span className="tabular font-semibold">₹28,500</span></div>
-              </div>
-            </>
-          )}
-          <div className="flex flex-wrap items-center gap-3">
-            <ButtonLink href="/payments" size="lg">Pay rent</ButtonLink>
-            <span className="text-sm text-muted-foreground">UPI, card and autopay arrive in Phase 2</span>
-          </div>
-        </Panel>
+        <RentCard home={home} loading={leases.isLoading} />
 
         <Panel className="flex-[1.4_1_560px] gap-5">
           <PanelTitle action={<SampleTag phase={4} />}>Your HomeTrust score</PanelTitle>
@@ -147,24 +158,12 @@ function Dashboard() {
         </Panel>
 
         <Panel className="flex-[1_1_520px]">
-          <PanelTitle action={<SampleTag phase={2} />}>Rent ledger</PanelTitle>
-          <Table className="min-w-[420px]">
-            <TableHeader>
-              <TableRow className="text-xs uppercase tracking-[.08em] hover:bg-transparent">
-                <TableHead className="pl-0 font-semibold text-muted-foreground">Date</TableHead><TableHead className="font-semibold text-muted-foreground">Item</TableHead>
-                <TableHead className="text-right font-semibold text-muted-foreground">Amount</TableHead><TableHead className="pr-0 text-right font-semibold text-muted-foreground">Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {DEMO_LEDGER.map((r) => (
-                <TableRow key={r.date + r.item}>
-                  <TableCell className="py-3 pl-0 text-muted-foreground">{r.date}</TableCell><TableCell className="whitespace-normal py-3">{r.item}</TableCell>
-                  <TableCell className="tabular py-3 text-right">{r.amount}</TableCell>
-                  <TableCell className="py-3 pr-0 text-right"><Pill tone={r.tone}>{r.status}</Pill></TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <PanelTitle action={home ? <ButtonLink href="/payments" variant="outline" size="sm">All payments</ButtonLink> : undefined}>Rent ledger</PanelTitle>
+          {statement.data?.lines.length ? (
+            <StatementTable s={statement.data} limit={6} />
+          ) : (
+            <Empty>{home ? (statement.isLoading ? "Loading…" : "Nothing billed yet.") : "Your rent history appears here once you have a lease."}</Empty>
+          )}
         </Panel>
       </div>
 

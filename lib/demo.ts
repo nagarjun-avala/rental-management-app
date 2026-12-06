@@ -1,6 +1,6 @@
 /**
  * Sample data for screens whose features arrive in later phases
- * (Phase 2 payments, Phase 3 maintenance, Phase 4 HomeTrust score).
+ * (Phase 3 maintenance, Phase 4 HomeTrust score). Payments are real since Phase 2.
  * Every screen that uses it shows a "Sample data" tag.
  */
 import type { Tone } from "@/components/common";
@@ -31,13 +31,6 @@ export const DEMO_TICKETS: { title: string; meta: string; status: string; tone: 
   { title: "Bedroom window latch", meta: "Raised 14 Nov · Closed 18 Nov", status: "Resolved", tone: "muted" },
 ];
 
-export const DEMO_LEDGER: { date: string; item: string; amount: string; status: string; tone: Tone }[] = [
-  { date: "5 Nov", item: "Rent, November", amount: "₹30,000", status: "On time", tone: "good" },
-  { date: "24 Nov", item: "Repair credit, geyser", amount: "−₹1,500", status: "Approved", tone: "info" },
-  { date: "6 Oct", item: "Rent, October", amount: "₹30,000", status: "1 day late", tone: "warn" },
-  { date: "5 Sep", item: "Rent, September", amount: "₹30,000", status: "On time", tone: "good" },
-  { date: "5 Aug", item: "Rent, August", amount: "₹30,000", status: "On time", tone: "good" },
-];
 
 export const DEMO_TICKET_STEPS = [
   { title: "Raised", meta: "28 Nov, 6:15 pm", done: true },

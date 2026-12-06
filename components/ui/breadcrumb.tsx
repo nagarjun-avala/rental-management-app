@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cn } from "cn"
 import { Slot } from "radix-ui"
-import { CaretRightIcon, DotsThreeIcon } from "@phosphor-icons/react"
+import { ChevronRight, Ellipsis } from "lucide-react"
 
 function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
   return (
@@ -82,7 +82,7 @@ function BreadcrumbSeparator({
       {...props}
     >
       {children ?? (
-        <CaretRightIcon />
+        <ChevronRight />
       )}
     </li>
   )
@@ -103,8 +103,7 @@ function BreadcrumbEllipsis({
       )}
       {...props}
     >
-      <DotsThreeIcon
-      />
+      <Ellipsis />
       <span className="sr-only">More</span>
     </span>
   )

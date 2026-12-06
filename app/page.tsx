@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import type { ListingDTO, Paginated } from "@/contracts";
 import { ListingCard } from "@/components/ListingCard";
 import { ThemeToggle } from "@/components/theme";
@@ -20,8 +21,7 @@ const FOR_OWNERS = [
   { k: "See who you are renting to", v: "Every applicant arrives with a score and a category breakdown." },
 ];
 
-export default async function Landing() {
-  const latest = await serverGet<Paginated<ListingDTO>>("/listings?kind=RENT&pageSize=3", 0);
+export default function Landing() {
   return (
     <div className="text-base leading-[1.55]">
       <header className="border-b bg-card">
@@ -89,17 +89,10 @@ export default async function Landing() {
           ))}
         </div>
 
-        {latest.ok && latest.data.items.length > 0 && (
-          <section className="flex flex-col gap-5">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <h2 className="font-display text-[34px] font-bold leading-tight">Newly listed for rent</h2>
-              <Link href="/search" className="font-semibold text-accent-foreground">See all homes</Link>
-            </div>
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-5">
-              {latest.data.items.map((l) => <ListingCard key={l.id} l={l} />)}
-            </div>
-          </section>
-        )}
+        {/* Fetched per request: under cacheComponents it streams in behind <Suspense>. */}
+        <Suspense fallback={null}>
+          <LatestListings />
+        </Suspense>
 
         <section id="score" className="flex flex-col gap-7">
           <div className="max-w-[70ch]">
@@ -141,5 +134,22 @@ export default async function Landing() {
         <div className="mx-auto max-w-[1280px] px-8 py-6 text-sm text-muted-foreground">HomeLedger · Terms · Privacy · How the score works</div>
       </footer>
     </div>
+  );
+}
+
+/** Newest rent listings; hidden if the API is down or there are none. */
+async function LatestListings() {
+  const latest = await serverGet<Paginated<ListingDTO>>("/listings?kind=RENT&pageSize=3", 0);
+  if (!latest.ok || latest.data.items.length === 0) return null;
+  return (
+    <section className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h2 className="font-display text-[34px] font-bold leading-tight">Newly listed for rent</h2>
+        <Link href="/search" className="font-semibold text-accent-foreground">See all homes</Link>
+      </div>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-5">
+        {latest.data.items.map((l) => <ListingCard key={l.id} l={l} />)}
+      </div>
+    </section>
   );
 }

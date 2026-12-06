@@ -10,6 +10,8 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbP
 
 type Props = { params: Promise<{ id: string }> };
 
+export const instant = false;
+
 async function load(id: string) {
   const r = await serverGet<ListingDTO>(`/listings/${encodeURIComponent(id)}`, 0);
   if (!r.ok) notFound();

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useSyncExternalStore } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatINR, label, type EnquiryDTO, type InvoiceListDTO, type LeaseDTO, type LeaseStatementDTO, type ListingDTO, type Paginated, type SavedSearchDTO } from "@/contracts";
 import { ListingCard } from "@/components/ListingCard";
@@ -14,8 +15,13 @@ import { fmtDate, InvoiceBreakdown, InvoicePill, periodLabel, StatementTable } f
 import { ArrowRightIcon, CheckIcon, FileTextIcon, PlusIcon, ShieldCheckIcon, WalletIcon, WrenchIcon, XIcon } from "lucide-react";
 
 const fmtDay = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-const greeting = () => {
-  const h = new Date().getHours();
+// Time-based text is read on the client only: the server prerender can't know the visitor's clock,
+// and rendering it there causes a hydration mismatch (React #418).
+const noop = () => () => {};
+const useClientNow = () => useSyncExternalStore(noop, () => Math.floor(Date.now() / 60_000), () => null);
+const greeting = (min: number | null) => {
+  if (min === null) return "Welcome back";
+  const h = new Date(min * 60_000).getHours();
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 };
 
@@ -81,13 +87,14 @@ function Dashboard() {
   const credits = (history.data?.items ?? []).reduce((s, i) => s + i.creditPaise, 0);
   const toQuery = (f: Record<string, unknown>) =>
     new URLSearchParams(Object.entries(f).map(([k, v]) => [k, Array.isArray(v) ? v.join(",") : String(v)])).toString();
-  const today = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+  const nowMin = useClientNow();
+  const today = nowMin === null ? "\u00a0" : new Date(nowMin * 60_000).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
 
   return (
     <Page>
       <PageTitle
         eyebrow={today}
-        title={`${greeting()}, ${user?.name.split(" ")[0] ?? ""}`}
+        title={`${greeting(nowMin)}, ${user?.name.split(" ")[0] ?? ""}`}
         sub={
           home
             ? `${home.property.addressLine1}, ${home.property.locality}, ${home.property.city} · Lease ends ${fmtDay(home.endDate)}`

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { ListingDTO, Paginated } from "@/contracts";
 import { ListingCard } from "@/components/ListingCard";
 import { ButtonLink, Empty, Page, PageTitle } from "@/components/common";
@@ -8,7 +9,29 @@ import { SortSelect } from "./SortSelect";
 
 export const metadata = { title: "Find a home" };
 
-export default async function SearchPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+// cacheComponents is on: the search params and the listings fetch are request-time data, so they sit behind
+// a <Suspense> inside the page. The layout's boundary alone doesn't count for client navigations, and Next
+// reports "uncached data ... outside of <Suspense>" in dev without this.
+export default function SearchPage({ searchParams }: { searchParams: SearchParams }) {
+  return (
+    <Suspense
+      fallback={
+        <Page>
+          <PageTitle eyebrow="Find a home" title="Homes for rent" sub="Finding homes…" />
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-5">
+            {[0, 1, 2].map((i) => <div key={i} className="h-[340px] animate-pulse rounded-2xl bg-card shadow-card" />)}
+          </div>
+        </Page>
+      }
+    >
+      <SearchResults searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
   const params: Record<string, string> = {};
   for (const [k, v] of Object.entries(sp)) if (typeof v === "string" && v) params[k] = v;

@@ -12,14 +12,14 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 function Maintenance() {
   return (
     <Page>
-      <PageTitle title="Maintenance" sub="Ask the owner to fix something, or record a repair you already paid for." action={<SampleTag phase={3} />} />
+      <PageTitle eyebrow="Maintenance" title="Maintenance" sub="Ask the owner to fix something, or record a repair you already paid for." action={<SampleTag phase={3} />} />
       <Callout tone="muted">Tickets and tenant-paid repairs arrive in Phase 3. The forms below are a preview and don&apos;t send anything yet.</Callout>
       <div className="flex flex-wrap items-stretch gap-6">
         <Panel className="flex-[1_1_480px]">
-          <div><h2 className="font-display text-[22px] font-bold">Raise a ticket</h2><div className="text-sm text-muted-foreground">The owner fixes it and pays for it.</div></div>
+          <div><h2 className="font-display text-[16.5px] font-bold tracking-[-.02em]">Raise a ticket</h2><div className="text-sm text-muted-foreground">The owner fixes it and pays for it.</div></div>
           <Field label="What needs fixing"><Input defaultValue="Plumbing, kitchen tap" /></Field>
           <fieldset>
-            <legend className="mb-1.5 text-[13px] text-muted-foreground">How urgent is it</legend>
+            <legend className="mb-1.5 text-[13px] font-semibold text-foreground/85">How urgent is it</legend>
             <RadioGroup name="u" defaultValue="normal" className="flex flex-wrap gap-3">
               {[["normal", "Normal, within 24 hours"], ["urgent", "Urgent, within 4 hours"]].map(([v, t]) => (
                 <Label key={v} className="min-h-11 flex-[1_1_180px] gap-2.5 rounded-[10px] border px-3.5 py-3 text-[15px] font-normal has-[[data-state=checked]]:border-2 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent has-[[data-state=checked]]:text-accent-foreground">
@@ -33,7 +33,7 @@ function Maintenance() {
           <Button size="lg" disabled title="Arrives in Phase 3">Send ticket to owner</Button>
         </Panel>
         <Panel className="flex-[1_1_480px]">
-          <div><h2 className="font-display text-[22px] font-bold">Log a repair you paid for</h2><div className="text-sm text-muted-foreground">The owner approves the bill, then the amount comes off your next rent.</div></div>
+          <div><h2 className="font-display text-[16.5px] font-bold tracking-[-.02em]">Log a repair you paid for</h2><div className="text-sm text-muted-foreground">The owner approves the bill, then the amount comes off your next rent.</div></div>
           <Field label="What was repaired"><Input defaultValue="Bathroom door lock replaced" /></Field>
           <div className="flex flex-wrap gap-3">
             <Field label="Amount you paid" className="flex-[1_1_160px]"><Input defaultValue="₹1,200" /></Field>
@@ -47,7 +47,7 @@ function Maintenance() {
       </div>
       <Panel className="gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-xl font-bold">Kitchen tap leaking</h2>
+          <h2 className="font-display text-[16.5px] font-bold tracking-[-.02em]">Kitchen tap leaking</h2>
           <Pill tone="good">In progress</Pill>
         </div>
         <ol className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,190px),1fr))] gap-4">

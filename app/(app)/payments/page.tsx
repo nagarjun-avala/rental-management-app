@@ -2,13 +2,42 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { billingLabel, formatINR, type InvoiceDTO, type InvoiceListDTO, type LeaseDTO, type LeaseStatementDTO } from "@/contracts";
-import { Callout, Empty, Loading, Page, PageTitle, Panel, PanelTitle, Pill, toneFor } from "@/components/common";
+import { Callout, Empty, Loading, Page, PageTitle, Panel, PanelTitle, Pill, Row, toneFor } from "@/components/common";
 import { fmtDate, fmtShort, InvoiceBreakdown, InvoicePill, OfflinePaymentForm, PayOnlineButton, periodLabel, StatementTable } from "@/components/billing";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api";
 import { RequireAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
+
+/** Real numbers for this calendar year, from the invoices on this lease. */
+function YearPanel({ all, next }: { all: InvoiceDTO[]; next?: InvoiceDTO }) {
+  const year = new Date().getFullYear();
+  const paid = all.filter((i) => i.status === "PAID" && i.kind === "RENT" && i.paidAt && new Date(i.paidAt).getFullYear() === year);
+  const onTime = paid.filter((i) => i.paidOnTime).length;
+  const thisYear = all.filter((i) => i.paidAt && new Date(i.paidAt).getFullYear() === year);
+  const pct = paid.length ? Math.round((onTime / paid.length) * 100) : 0;
+  return (
+    <Panel>
+      <PanelTitle>This year</PanelTitle>
+      <div className="flex flex-wrap items-center gap-7">
+        <div className="relative grid size-[150px] shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(var(--primary) ${pct}%, var(--muted) 0)` }} role="img" aria-label={`${onTime} of ${paid.length} rent payments on time`}>
+          <div className="absolute inset-4 rounded-full bg-card" />
+          <div className="relative text-center">
+            <b className="tabular block text-[28px] font-bold leading-none">{onTime}/{paid.length}</b>
+            <span className="text-[13px] text-muted-foreground">on time</span>
+          </div>
+        </div>
+        <div className="min-w-[220px] flex-1">
+          <Row k={`Paid in ${year}`} v={formatINR(thisYear.reduce((s, i) => s + i.paidPaise, 0))} />
+          <Row k="Late fees" v={formatINR(all.reduce((s, i) => s + i.lateFeePaise, 0))} />
+          <Row k="Repair credits" v={formatINR(all.reduce((s, i) => s + i.creditPaise, 0))} />
+          <Row k="Next due" v={next ? fmtDate(next.dueDate) : "—"} />
+        </div>
+      </div>
+    </Panel>
+  );
+}
 
 function Payments() {
   const leases = useQuery({ queryKey: ["leases"], queryFn: () => api<{ items: LeaseDTO[] }>("/leases") });
@@ -40,6 +69,7 @@ function Payments() {
   return (
     <Page>
       <PageTitle
+        eyebrow="Payments"
         title="Rent and payments"
         sub={`${home.property.title} · Owner ${home.owner.name} · Rent due on day ${home.rentDueDay} of each month`}
         action={open.length > 0 ? <Pill tone={open.some((i) => i.displayStatus === "OVERDUE") ? "bad" : "info"}>{formatINR(owed)} to pay</Pill> : <Pill tone="good">All paid</Pill>}
@@ -47,59 +77,55 @@ function Payments() {
       {invoices.isLoading ? (
         <Loading />
       ) : current ? (
-        <div className="flex flex-wrap items-start gap-6">
-          <div className="flex min-w-0 flex-[1.5_1_460px] flex-col gap-5">
-            <Panel className="gap-3">
+        <>
+          <div className="grid items-stretch gap-5 lg:grid-cols-[1fr_1.4fr]">
+            <Panel className="card-feature gap-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2 className="font-display text-xl font-bold">{periodLabel(current)}</h2>
-                  <div className="text-sm text-muted-foreground">{current.number} · Due {fmtDate(current.dueDate)}</div>
-                </div>
+                <div className="text-[11.5px] font-semibold uppercase tracking-[.06em] text-muted-foreground">Invoice {current.number}</div>
                 <InvoicePill i={current} />
+              </div>
+              <div>
+                <div className="tabular font-display text-[52px] font-bold leading-none tracking-[-.03em]">{formatINR(current.outstandingPaise - current.pendingPaise)}</div>
+                <div className="mt-2 text-[13px] text-muted-foreground">{periodLabel(current)} for {home.property.title} · due {fmtDate(current.dueDate)}</div>
               </div>
               <InvoiceBreakdown i={current} />
               {current.displayStatus === "OVERDUE" && home.lateFeePerDayPaise > 0 && (
-                <Callout>A late fee of {formatINR(home.lateFeePerDayPaise)} a day applies after {home.lateFeeGraceDays} days of grace, as agreed in your lease.</Callout>
+                <div className="rounded-[10px] bg-white/10 px-3.5 py-3 text-[13px]">A late fee of {formatINR(home.lateFeePerDayPaise)} a day applies after {home.lateFeeGraceDays} days of grace, as agreed in your lease.</div>
               )}
-            </Panel>
-            {open.length > 1 && (
-              <Panel className="gap-2">
-                <PanelTitle sub="Pick one to pay">Unpaid invoices</PanelTitle>
-                {open.map((i) => (
-                  <button
-                    key={i.id}
-                    onClick={() => { setPick(i.id); setOffline(false); }}
-                    className={cn("flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left hover:bg-muted", i.id === current.id && "border-2 border-primary bg-accent text-accent-foreground")}
-                  >
-                    <span><span className="font-semibold">{periodLabel(i)}</span><span className="block text-sm text-muted-foreground">Due {fmtShort(i.dueDate)}</span></span>
-                    <span className="flex items-center gap-3"><span className="tabular font-semibold">{formatINR(i.outstandingPaise)}</span><InvoicePill i={i} /></span>
-                  </button>
-                ))}
-              </Panel>
-            )}
-            <Panel className="gap-3">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-display text-xl font-bold">Paid your owner directly?</h2>
-                {!offline && <Button variant="outline" onClick={() => setOffline(true)}>Record a payment</Button>}
+              <div className="flex flex-wrap items-center gap-2">
+                {current.onlinePayable && <PayOnlineButton invoice={current} />}
+                {!offline && <Button variant="ghost" className="border-0" onClick={() => setOffline(true)}>Record a cash/UPI payment</Button>}
               </div>
-              <p className="text-sm text-muted-foreground">Cash, UPI to their number or a bank transfer: record it here and your owner confirms it. Payments made online through HomeLedger don&apos;t need this.</p>
-              {offline && <OfflinePaymentForm invoice={current} onDone={() => setOffline(false)} />}
+              <div className="text-[13px] text-muted-foreground">
+                {current.onlinePayable
+                  ? `UPI, cards, net banking and wallets through Razorpay. The money goes straight to ${home.owner.name}'s verified bank account.`
+                  : `${home.owner.name} hasn't set up online rent collection yet. Pay them directly and record the payment here.`}
+              </div>
             </Panel>
+            <YearPanel all={all} next={current} />
           </div>
-          <Panel className="flex-[1_1_320px]">
-            <div className="text-xs font-semibold uppercase tracking-[.1em] text-muted-foreground">You pay now</div>
-            <div className="tabular font-display text-5xl font-bold leading-none">{formatINR(current.outstandingPaise - current.pendingPaise)}</div>
-            {current.onlinePayable ? (
-              <>
-                <PayOnlineButton invoice={current} className="w-full" />
-                <div className="text-[13px] text-muted-foreground">UPI, cards, net banking and wallets through Razorpay. The money goes straight to {home.owner.name}&apos;s verified bank account.</div>
-              </>
-            ) : (
-              <Callout tone="muted">{home.owner.name} hasn&apos;t set up online rent collection yet. Pay them directly and record the payment on the left.</Callout>
-            )}
-            <Callout>Paying on or before the due date counts as on time for your HomeTrust payment record.</Callout>
-          </Panel>
-        </div>
+          {offline && (
+            <Panel className="gap-3">
+              <PanelTitle sub="Cash, UPI to their number or a bank transfer: record it here and your owner confirms it.">Record a payment to {home.owner.name}</PanelTitle>
+              <OfflinePaymentForm invoice={current} onDone={() => setOffline(false)} />
+            </Panel>
+          )}
+          {open.length > 1 && (
+            <Panel className="gap-2">
+              <PanelTitle sub="Pick one to pay">Unpaid invoices</PanelTitle>
+              {open.map((i) => (
+                <button
+                  key={i.id}
+                  onClick={() => { setPick(i.id); setOffline(false); }}
+                  className={cn("flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left hover:bg-muted", i.id === current.id && "border-2 border-primary bg-accent text-accent-foreground")}
+                >
+                  <span><span className="font-semibold">{periodLabel(i)}</span><span className="block text-sm text-muted-foreground">Due {fmtShort(i.dueDate)}</span></span>
+                  <span className="flex items-center gap-3"><span className="tabular font-semibold">{formatINR(i.outstandingPaise)}</span><InvoicePill i={i} /></span>
+                </button>
+              ))}
+            </Panel>
+          )}
+        </>
       ) : (
         <Callout>You&apos;re all paid up. The next invoice is issued a week before it&apos;s due.</Callout>
       )}
@@ -110,13 +136,13 @@ function Payments() {
           <Table className="min-w-[640px]">
             <TableHeader>
               <TableRow className="text-xs uppercase tracking-[.08em] hover:bg-transparent [&>th]:font-semibold [&>th]:text-muted-foreground">
-                <TableHead className="pl-0">Invoice</TableHead><TableHead>Due</TableHead><TableHead className="text-right">Amount</TableHead><TableHead>Payments</TableHead><TableHead className="pr-0 text-right">Status</TableHead>
+                <TableHead className="">Invoice</TableHead><TableHead>Due</TableHead><TableHead className="text-right">Amount</TableHead><TableHead>Payments</TableHead><TableHead className="text-right">Status</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {all.map((i) => (
                 <TableRow key={i.id}>
-                  <TableCell className="py-3 pl-0 whitespace-normal"><div className="font-semibold">{periodLabel(i)}</div><div className="text-[13px] text-muted-foreground">{i.number}</div></TableCell>
+                  <TableCell className="py-3 whitespace-normal"><div className="font-semibold">{periodLabel(i)}</div><div className="text-[13px] text-muted-foreground">{i.number}</div></TableCell>
                   <TableCell className="py-3 whitespace-nowrap">{fmtShort(i.dueDate)}</TableCell>
                   <TableCell className="tabular py-3 text-right">{formatINR(i.totalPaise)}</TableCell>
                   <TableCell className="py-3 whitespace-normal text-[13px] text-muted-foreground">
@@ -128,7 +154,7 @@ function Payments() {
                       </div>
                     ))}
                   </TableCell>
-                  <TableCell className="py-3 pr-0 text-right"><InvoicePill i={i} /></TableCell>
+                  <TableCell className="py-3 text-right"><InvoicePill i={i} /></TableCell>
                 </TableRow>
               ))}
             </TableBody>

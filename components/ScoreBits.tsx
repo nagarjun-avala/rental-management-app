@@ -7,7 +7,7 @@ export function ScoreSummary() {
     <div className="flex flex-wrap items-center gap-7">
       <div className="flex flex-[0_0_220px] flex-col items-center gap-1">
         <Gauge score={DEMO_SCORE} />
-        <div className="rounded-full bg-accent px-3.5 py-1 font-semibold text-accent-foreground">{scoreBand(DEMO_SCORE)}</div>
+        <div className="rounded-full bg-good-bg px-3 py-1 text-xs font-semibold text-good-fg">{scoreBand(DEMO_SCORE)}</div>
         <div className="text-sm text-muted-foreground">+12 in the last 3 months</div>
       </div>
       <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-[11px]">

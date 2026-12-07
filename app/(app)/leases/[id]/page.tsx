@@ -29,7 +29,7 @@ function LeasePage({ id }: { id: string }) {
       <ErrorText error={act.error} />
       {l.status === "PENDING_TENANT" && (
         <Panel className="border-primary">
-          <h2 className="font-display text-xl font-bold">{l.owner.name} is waiting for your answer</h2>
+          <h2 className="font-display text-[16.5px] font-bold tracking-[-.02em]">{l.owner.name} is waiting for your answer</h2>
           <p className="text-muted-foreground">By accepting, you agree to the terms above. Rent is due from the lease start date.</p>
           <div className="flex flex-wrap gap-3">
             <Button size="lg" disabled={act.isPending} onClick={() => act.mutate({ action: "accept" })}>Accept lease</Button>
@@ -40,7 +40,7 @@ function LeasePage({ id }: { id: string }) {
       {l.status === "ACTIVE" && (
         <Panel>
           <div>
-            <h2 className="font-display text-xl font-bold">Moving out?</h2>
+            <h2 className="font-display text-[16.5px] font-bold tracking-[-.02em]">Moving out?</h2>
             <p className="text-muted-foreground">Give at least {l.noticePeriodDays} days&apos; notice.</p>
           </div>
           <NoticeForm lease={l} pending={act.isPending} onSubmit={(body) => act.mutate({ action: "notice", body })} />

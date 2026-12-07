@@ -46,22 +46,22 @@ export function StatementTable({ s, limit }: { s: LeaseStatementDTO; limit?: num
     <Table className="min-w-[440px]">
       <TableHeader>
         <TableRow className="text-xs uppercase tracking-[.08em] hover:bg-transparent">
-          <TableHead className="pl-0 font-semibold text-muted-foreground">Date</TableHead>
+          <TableHead className="font-semibold text-muted-foreground">Date</TableHead>
           <TableHead className="font-semibold text-muted-foreground">Item</TableHead>
           <TableHead className="text-right font-semibold text-muted-foreground">Amount</TableHead>
-          <TableHead className="pr-0 text-right font-semibold text-muted-foreground">Balance</TableHead>
+          <TableHead className="text-right font-semibold text-muted-foreground">Balance</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {lines.map((l) => (
           <TableRow key={l.id}>
-            <TableCell className="py-3 pl-0 text-muted-foreground whitespace-nowrap">{fmtShort(l.date)}</TableCell>
+            <TableCell className="py-3 text-muted-foreground whitespace-nowrap">{fmtShort(l.date)}</TableCell>
             <TableCell className="whitespace-normal py-3">
               <div>{l.memo.split(" · ")[0]}</div>
               <div className="text-xs text-muted-foreground">{billingLabel(l.kind)}</div>
             </TableCell>
             <TableCell className={`tabular py-3 text-right ${l.amountPaise < 0 ? "text-accent-foreground" : ""}`}>{l.amountPaise < 0 ? `−${formatINR(-l.amountPaise)}` : formatINR(l.amountPaise)}</TableCell>
-            <TableCell className="tabular py-3 pr-0 text-right">{formatINR(l.balancePaise)}</TableCell>
+            <TableCell className="tabular py-3 text-right">{formatINR(l.balancePaise)}</TableCell>
           </TableRow>
         ))}
       </TableBody>

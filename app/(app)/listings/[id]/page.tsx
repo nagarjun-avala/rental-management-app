@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatINR, label, type ListingDTO } from "@/contracts";
-import { Avatar, Bar, Panel, PanelTitle, Page, SampleTag } from "@/components/common";
+import { BedDoubleIcon, Building2Icon, CalendarIcon, CheckIcon, MapPinIcon, RulerIcon, ShieldCheckIcon, SofaIcon } from "lucide-react";
+import { Avatar, Bar, BuildingArt, Panel, PanelTitle, Page, PageTitle, Row, SampleTag } from "@/components/common";
 import { serverGet } from "@/lib/server-api";
 import { EnquiryBox } from "./EnquiryBox";
 import { ReportListing } from "./ReportListing";
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -28,94 +28,92 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const longDate = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+const shortDate = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
 export default async function ListingPage({ params }: Props) {
   const l = await load((await params).id);
   const p = l.property;
   const photos = p.photos;
-  const facts: [string, string][] = [
-    ["Bedrooms", String(p.bedrooms)],
-    ["Bathrooms", String(p.bathrooms)],
-    ["Area", p.areaSqft ? `${p.areaSqft.toLocaleString("en-IN")} sq ft` : "—"],
-    ["Furnishing", label(p.furnishing)],
-    ["Floor", p.floor != null ? (p.totalFloors ? `${p.floor} of ${p.totalFloors}` : String(p.floor)) : "—"],
-    l.kind === "RENT" ? ["Minimum lease", `${l.minLeaseMonths} months`] : ["Type", label(p.type)],
+
+  const factCards: { icon: React.ReactNode; title: string; sub: string }[] = [
+    { icon: <BedDoubleIcon />, title: `${p.bedrooms} BHK`, sub: `${p.bathrooms} ${p.bathrooms === 1 ? "bathroom" : "bathrooms"}` },
+    { icon: <RulerIcon />, title: p.areaSqft ? `${p.areaSqft.toLocaleString("en-IN")} sq ft` : "—", sub: "Area" },
+    { icon: <SofaIcon />, title: label(p.furnishing), sub: label(p.type) },
+    { icon: <Building2Icon />, title: p.floor != null ? (p.totalFloors ? `${p.floor} of ${p.totalFloors} floors` : `Floor ${p.floor}`) : "—", sub: "Floor" },
+    { icon: <CalendarIcon />, title: `From ${shortDate(l.availableFrom)}`, sub: l.kind === "RENT" ? "Available" : "Possession" },
   ];
-  if (l.kind === "RENT") facts.push(["Preferred tenants", label(l.preferredTenants ?? "ANY")], ["Pets", l.petsAllowed ? "Allowed" : "Not allowed"]);
+  const terms: [string, string][] =
+    l.kind === "RENT"
+      ? [["Minimum lease", `${l.minLeaseMonths} months`], ["Preferred tenants", label(l.preferredTenants ?? "ANY")], ["Pets", l.petsAllowed ? "Allowed" : "Not allowed"]]
+      : [["Type", label(p.type)]];
+  const tile = (i: number, cls: string) =>
+    photos[i] ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img key={i} src={photos[i].url} alt={`${l.title}, photo ${i + 1}`} className={`size-full rounded-xl object-cover ${cls}`} />
+    ) : (
+      <BuildingArt key={i} seed={`${l.id}-${i}`} className={`h-full rounded-xl ${cls}`} />
+    );
 
   return (
     <Page>
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild className="font-semibold text-accent-foreground">
-              <Link href={`/search?kind=${l.kind}&city=${encodeURIComponent(p.city)}`}>Search results</Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>{p.locality}</BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem><BreadcrumbPage>{l.title}</BreadcrumbPage></BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+      <PageTitle
+        eyebrow={<><Link href={`/search?kind=${l.kind}&city=${encodeURIComponent(p.city)}`} className="hover:text-foreground">Find a home</Link> / <span className="text-accent-foreground">{p.locality}</span></>}
+        title={l.title}
+        sub={
+          <span className="inline-flex items-center gap-1.5">
+            <MapPinIcon className="size-4 shrink-0" />
+            {p.locality}, {p.city}
+            {l.publishedAt && <> · Listed {shortDate(l.publishedAt)}</>}
+            {l.status !== "ACTIVE" && <b className="text-bad-fg"> · No longer available</b>}
+          </span>
+        }
+      />
 
-      <div className="flex flex-wrap items-start gap-6">
-        <div className="flex min-w-0 flex-[1.7_1_600px] flex-col gap-6">
-          <div className="flex flex-wrap gap-3">
-            {photos[0] ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={photos[0].url} alt={`${l.title}, photo 1`} className="max-h-[340px] min-w-0 flex-[2_1_380px] rounded-2xl object-cover" />
-            ) : (
-              <svg viewBox="0 0 600 340" className="h-auto max-h-[340px] w-full min-w-0 flex-[2_1_380px] rounded-2xl bg-accent" role="img" aria-label="Illustration of the building">
-                <rect x="90" y="70" width="150" height="270" fill="var(--primary)" opacity=".9" />
-                <rect x="270" y="130" width="120" height="210" fill="var(--accent-foreground)" opacity=".5" />
-                <rect x="420" y="40" width="100" height="300" fill="var(--primary)" opacity=".55" />
-                <rect x="0" y="322" width="600" height="18" fill="var(--accent-foreground)" opacity=".6" />
-              </svg>
-            )}
-            <div className="flex min-w-0 flex-[1_1_140px] flex-col gap-3">
-              {[1, 2].map((i) =>
-                photos[i] ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img key={i} src={photos[i].url} alt={`${l.title}, photo ${i + 1}`} className="min-h-[100px] flex-1 rounded-2xl object-cover" />
-                ) : (
-                  <div key={i} className="flex min-h-[100px] flex-1 items-center justify-center rounded-2xl bg-muted text-sm text-muted-foreground">
-                    {i === 2 && photos.length > 3 ? `+${photos.length - 3} photos` : photos.length ? "" : i === 1 ? "No photos yet" : ""}
-                  </div>
-                ),
-              )}
-            </div>
+      <div className="grid h-[260px] grid-cols-[2fr_1fr] gap-2.5 sm:h-[410px] md:grid-cols-[2fr_1fr_1fr] md:grid-rows-2">
+        <div className="relative md:row-span-2">{tile(0, "")}</div>
+        <div className="relative hidden md:block">{tile(1, "")}</div>
+        <div className="relative hidden md:block">{tile(2, "")}</div>
+        <div className="relative hidden md:block">{tile(3, "")}</div>
+        <div className="relative">
+          {tile(4, "")}
+          {photos.length > 5 && <span className="absolute left-3 top-3 rounded-full bg-white/92 px-2.5 py-1 text-xs font-semibold text-[#0d1230]">+{photos.length - 5} photos</span>}
+          {photos.length === 0 && <span className="absolute left-3 top-3 rounded-full bg-white/92 px-2.5 py-1 text-xs font-semibold text-[#0d1230]">No photos yet</span>}
+        </div>
+      </div>
+
+      <div className="grid items-start gap-5 lg:grid-cols-[1.6fr_1fr]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+            {factCards.map((f) => (
+              <div key={f.sub} className="flex flex-col gap-1 rounded-2xl border bg-card p-4 shadow-card">
+                <span className="mb-1.5 text-primary [&_svg]:size-[18px]">{f.icon}</span>
+                <b className="font-bold leading-snug">{f.title}</b>
+                <span className="text-[12.5px] text-muted-foreground">{f.sub}</span>
+              </div>
+            ))}
           </div>
 
-          <Panel className="gap-[18px]">
-            <div>
-              <h1 className="mb-1 font-display text-[30px] font-bold leading-tight">{l.title}</h1>
-              <div className="text-muted-foreground">
-                {p.locality}, {p.city} · {l.kind === "RENT" ? "Available" : "Possession"} from {longDate(l.availableFrom)}
-                {l.status !== "ACTIVE" && <b className="text-bad-fg"> · No longer available</b>}
-              </div>
-            </div>
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
-              {facts.map(([k, v]) => (
-                <div key={k} className="rounded-xl bg-background px-3.5 py-3">
-                  <div className="text-xs font-semibold uppercase tracking-[.08em] text-muted-foreground">{k}</div>
-                  <div className="font-semibold">{v}</div>
-                </div>
-              ))}
-            </div>
+          <Panel>
+            <PanelTitle>About this home</PanelTitle>
             {l.description && <p className="max-w-[70ch] whitespace-pre-line">{l.description}</p>}
-            {p.amenities.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {p.amenities.map((a) => <span key={a} className="rounded-full bg-muted px-3 py-1.5 text-sm">{a}</span>)}
-              </div>
-            )}
+            <div className="grid gap-x-8 sm:grid-cols-2">
+              {terms.map(([k, v]) => <Row key={k} k={k} v={v} />)}
+            </div>
           </Panel>
+
+          {p.amenities.length > 0 && (
+            <Panel>
+              <PanelTitle>Amenities</PanelTitle>
+              <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+                {p.amenities.map((a) => <span key={a} className="flex items-center gap-2"><CheckIcon className="size-4 text-good-fg" />{a}</span>)}
+              </div>
+            </Panel>
+          )}
 
           {l.houseRules.length > 0 && (
             <Panel className="gap-3">
               <PanelTitle sub="Set by the owner. They become part of your lease.">House rules</PanelTitle>
-              {l.houseRules.map((r) => <div key={r} className="border-t py-3">{r}</div>)}
+              {l.houseRules.map((r) => <div key={r} className="border-t border-line-soft py-3 first-of-type:border-t-0">{r}</div>)}
             </Panel>
           )}
 
@@ -127,7 +125,7 @@ export default async function ListingPage({ params }: Props) {
                 ["Repairs you pay for", "Repairs up to 30% of one month's rent per lease are credited against your next rent once the owner approves the bill."],
                 ["Deposit return", "Returned within 15 days of move-out, with a list of any deductions."],
               ].map(([k, v]) => (
-                <div key={k} className="flex flex-wrap gap-3.5 border-t py-3">
+                <div key={k} className="flex flex-wrap gap-3.5 border-t border-line-soft py-3">
                   <div className="flex-[0_0_150px] font-semibold">{k}</div>
                   <div className="min-w-0 flex-1">{v}</div>
                 </div>
@@ -136,43 +134,40 @@ export default async function ListingPage({ params }: Props) {
           )}
         </div>
 
-        <aside className="flex min-w-0 flex-[1_1_340px] flex-col gap-5">
-          <Panel className="gap-4">
+        <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-[88px]">
+          <Panel className="card-feature gap-4">
             {l.kind === "RENT" ? (
               <>
-                <div className="tabular font-display text-[38px] font-bold leading-none">
-                  {formatINR(l.rentPaise ?? 0)}<span className="text-base font-medium text-muted-foreground"> /month</span>
+                <div className="tabular font-display text-[52px] font-bold leading-none tracking-[-.03em]">
+                  {formatINR(l.rentPaise ?? 0)}<span className="text-base font-medium text-muted-foreground">/month</span>
                 </div>
-                <div className="flex justify-between text-muted-foreground"><span>Security deposit</span><span className="tabular text-foreground">{formatINR(l.depositPaise ?? 0)}</span></div>
-                <div className="flex justify-between text-muted-foreground"><span>Maintenance</span><span className="tabular text-foreground">{l.maintenancePaise ? `${formatINR(l.maintenancePaise)}/month` : "Included"}</span></div>
+                <div>
+                  <Row k="Maintenance" v={l.maintenancePaise ? `${formatINR(l.maintenancePaise)} /month` : "Included"} />
+                  <Row k="Security deposit" v={formatINR(l.depositPaise ?? 0)} />
+                  <Row k="Minimum lease" v={`${l.minLeaseMonths} months`} />
+                </div>
+                <div className="flex gap-3 rounded-[10px] bg-white/10 px-4 py-3.5">
+                  <ShieldCheckIcon className="mt-0.5 size-4 shrink-0 text-teal" />
+                  <div><b className="block text-teal">Score matching is coming</b><span className="text-[13px] text-white/80">From Phase 4 you&apos;ll see your HomeTrust score next to this owner&apos;s minimum before you apply.</span></div>
+                </div>
               </>
             ) : (
               <>
-                <div className="tabular font-display text-[38px] font-bold leading-none">{formatINR(l.salePricePaise ?? 0)}</div>
+                <div className="tabular font-display text-[44px] font-bold leading-none tracking-[-.03em]">{formatINR(l.salePricePaise ?? 0)}</div>
                 <div className="text-muted-foreground">{l.priceNegotiable ? "Price is negotiable" : "Fixed price"}</div>
               </>
-            )}
-            {l.kind === "RENT" && (
-              <div className="flex flex-col gap-2.5 rounded-xl bg-accent px-4 py-3.5 text-accent-foreground">
-                <div className="font-semibold">Score matching is coming</div>
-                <div className="relative h-2.5 rounded-[5px] bg-card">
-                  <div className="absolute left-0 top-0 h-2.5 w-0 rounded-[5px] bg-primary" />
-                </div>
-                <div className="text-[13px]">From Phase 4 you&apos;ll see your HomeTrust score next to this owner&apos;s minimum before you apply.</div>
-              </div>
             )}
             {l.status === "ACTIVE" ? <EnquiryBox listingId={l.id} kind={l.kind} /> : <p className="text-sm text-muted-foreground">This home is no longer available.</p>}
             {l.status === "ACTIVE" && <ReportListing listingId={l.id} />}
           </Panel>
 
-          <Panel className="gap-3.5 p-6">
+          <Panel className="gap-3.5">
+            <PanelTitle action={<SampleTag phase={4} />}>Owner</PanelTitle>
             <div className="flex items-center gap-3.5">
-              <Avatar name={l.owner.name} size={48} tone="tint" />
-              <div className="flex-1"><div className="font-semibold">{l.owner.name}</div><div className="text-sm text-muted-foreground">Owner</div></div>
-              <div className="text-right"><div className="font-display text-[26px] font-bold leading-none text-muted-foreground">—</div><div className="text-xs font-semibold text-muted-foreground">Score in Phase 4</div></div>
+              <Avatar name={l.owner.name} size={48} />
+              <div className="flex-1"><div className="font-bold">{l.owner.name}</div><div className="text-[13px] text-muted-foreground">Owner · score arrives in Phase 4</div></div>
             </div>
-            <div className="flex items-center justify-between"><span className="text-sm font-semibold">Owner score breakdown</span><SampleTag phase={4} /></div>
-            {[["Maintenance response", 84], ["Listing honesty", 91], ["Deposit return", 88]].map(([n, v]) => <Bar key={n} name={n} value={v as number} />)}
+            {[["Maintenance response", 84, "25%"], ["Listing honesty", 91, "15%"], ["Deposit return", 88, "15%"]].map(([n, v, w]) => <Bar key={n} name={n} value={v as number} weight={w as string} />)}
           </Panel>
         </aside>
       </div>

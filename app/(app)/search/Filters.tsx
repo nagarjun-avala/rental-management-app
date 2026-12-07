@@ -65,25 +65,26 @@ export function Filters({ params }: { params: Record<string, string> }) {
   });
 
   return (
-    <form onSubmit={submit} aria-label="Filters" className="flex flex-col gap-[18px] rounded-2xl border bg-card p-6" key={JSON.stringify(params)}>
+    <form onSubmit={submit} aria-label="Filters" className="flex flex-col gap-[18px] rounded-2xl border bg-card p-6 shadow-card" key={JSON.stringify(params)}>
+      <h2 className="font-display text-[16.5px] font-bold tracking-[-.02em]">Filters</h2>
       <Segmented className="w-full" label="Rent or buy" value={kind} onChange={setKind} options={[{ value: "RENT", label: "Rent" }, { value: "SALE", label: "Buy" }]} />
       <Field label="City or area"><Input name="city" defaultValue={params.city} placeholder="Bengaluru" /></Field>
       <div>
-        <div className="mb-1 text-[13px] text-muted-foreground">{kind === "RENT" ? "Monthly budget (₹)" : "Budget (₹)"}</div>
+        <div className="mb-1 text-[13px] font-semibold text-foreground/85">{kind === "RENT" ? "Monthly budget (₹)" : "Budget (₹)"}</div>
         <div className="flex gap-2">
           <Input name="minPrice" type="number" min={0} placeholder="Min" aria-label="Minimum price in rupees" defaultValue={rupees("minPrice")} />
           <Input name="maxPrice" type="number" min={0} placeholder="Max" aria-label="Maximum price in rupees" defaultValue={rupees("maxPrice")} />
         </div>
       </div>
       <div>
-        <div className="mb-1.5 text-[13px] text-muted-foreground">Bedrooms</div>
+        <div className="mb-1.5 text-[13px] font-semibold text-foreground/85">Bedrooms</div>
         <ToggleGroup type="single" value={beds} onValueChange={setBeds} spacing={2} aria-label="Minimum bedrooms" className="flex-wrap">
           {[["1", "1"], ["2", "2"], ["3", "3"], ["4", "4+"]].map(([v, t]) => (
             <ToggleGroupItem
               key={v}
               value={v}
               variant="outline"
-              className="h-11 min-w-12 rounded-[10px] bg-card px-3 text-[15px] font-semibold shadow-none hover:bg-muted hover:text-foreground data-[state=on]:border-primary data-[state=on]:bg-accent data-[state=on]:text-accent-foreground"
+              className="h-9 min-w-12 rounded-full bg-card px-3.5 text-[13.5px] font-medium shadow-none data-[state=on]:font-semibold hover:bg-muted hover:text-foreground data-[state=on]:border-primary data-[state=on]:bg-accent data-[state=on]:text-accent-foreground"
             >
               {t}
             </ToggleGroupItem>
@@ -91,7 +92,7 @@ export function Filters({ params }: { params: Record<string, string> }) {
         </ToggleGroup>
       </div>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1.5 text-[13px] text-muted-foreground">Furnishing</legend>
+        <legend className="mb-1.5 text-[13px] font-semibold text-foreground/85">Furnishing</legend>
         {[...FURNISHING].reverse().map((t) => (
           <Check key={t} name="furnishing" value={t} defaultChecked={furn.has(t)}>{FURNISH_LABEL[t]}</Check>
         ))}
@@ -107,7 +108,7 @@ export function Filters({ params }: { params: Record<string, string> }) {
         <div className="flex flex-col gap-4">
           <Field label="Keyword or locality"><Input name="q" defaultValue={params.q} placeholder="Indiranagar, metro…" /></Field>
           <fieldset className="flex flex-col gap-1">
-            <legend className="mb-1.5 text-[13px] text-muted-foreground">Property type</legend>
+            <legend className="mb-1.5 text-[13px] font-semibold text-foreground/85">Property type</legend>
             {PROPERTY_TYPES.map((t) => <Check key={t} name="propertyTypes" value={t} defaultChecked={types.has(t)}>{label(t)}</Check>)}
           </fieldset>
           {kind === "RENT" && (

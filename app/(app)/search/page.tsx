@@ -1,6 +1,6 @@
 import type { ListingDTO, Paginated } from "@/contracts";
 import { ListingCard } from "@/components/ListingCard";
-import { ButtonLink, Empty, Page } from "@/components/common";
+import { ButtonLink, Empty, Page, PageTitle } from "@/components/common";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { serverGet } from "@/lib/server-api";
 import { Filters } from "./Filters";
@@ -20,13 +20,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   return (
     <Page>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="mb-1 font-display text-[32px] font-bold leading-tight">{what}{params.city ? ` in ${params.city}` : ""}</h1>
-          <div className="text-muted-foreground">{res.ok ? `${res.data.total} ${res.data.total === 1 ? "home matches" : "homes match"}` : " "}</div>
-        </div>
-        <SortSelect params={params} />
-      </div>
+      <PageTitle
+        eyebrow="Find a home"
+        title={`${what}${params.city ? ` in ${params.city}` : ""}`}
+        sub={res.ok ? `${res.data.total} ${res.data.total === 1 ? "home matches" : "homes match"}` : " "}
+        action={<SortSelect params={params} />}
+      />
       <div className="flex flex-wrap items-start gap-6">
         <aside className="min-w-0 flex-[0_1_280px]">
           <Filters params={params} />
@@ -35,7 +34,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           {!res.ok ? (
             <Empty>{res.status === 400 ? "Some filters look wrong. Adjust them and try again." : "Search is unavailable right now."}</Empty>
           ) : res.data.items.length ? (
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-5">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-5">
               {res.data.items.map((l) => <ListingCard key={l.id} l={l} />)}
             </div>
           ) : (

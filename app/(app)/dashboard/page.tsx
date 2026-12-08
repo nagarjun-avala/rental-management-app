@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatINR, label, type EnquiryDTO, type InvoiceListDTO, type LeaseDTO, type LeaseStatementDTO, type ListingDTO, type Paginated, type SavedSearchDTO } from "@/contracts";
 import { ListingCard } from "@/components/ListingCard";
 import { ScoreSummary } from "@/components/ScoreBits";
-import { ButtonLink, Callout, Panel, PanelTitle, Empty, Page, PageTitle, Pill, SampleTag, Stat, toneFor } from "@/components/common";
+import { ButtonLink, Callout, Panel, PanelTitle, Empty, Page, PageTitle, Pill, Stat, toneFor } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { QuickSearch } from "@/components/QuickSearch";
 import { api } from "@/lib/api";
@@ -25,6 +25,20 @@ const greeting = (min: number | null) => {
   const h = new Date(min * 60_000).getHours();
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 };
+
+/** Phase 4: share or stop sharing my HomeTrust score with this enquiry's owner. */
+function ShareToggle({ e }: { e: EnquiryDTO }) {
+  const qc = useQueryClient();
+  const m = useMutation({
+    mutationFn: () => api<EnquiryDTO>(`/enquiries/${e.id}/share-score`, { method: e.scoreShared ? "DELETE" : "POST" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["enquiries"] }),
+  });
+  return (
+    <Button size="sm" variant="outline" disabled={m.isPending} onClick={() => m.mutate()} title={e.scoreShared ? "The owner will no longer see your score" : "Let this owner see your score and breakdown"}>
+      {e.scoreShared ? "Stop sharing" : "Share score"}
+    </Button>
+  );
+}
 
 function RentCard({ home, loading }: { home?: LeaseDTO; loading: boolean }) {
   const invoices = useQuery({
@@ -124,7 +138,7 @@ function Dashboard() {
         <RentCard home={home} loading={leases.isLoading} />
 
         <Panel className="flex-[1.4_1_560px] gap-5">
-          <PanelTitle action={<SampleTag phase={4} />}>Your HomeTrust score</PanelTitle>
+          <PanelTitle action={<Link href="/hometrust" className="inline-flex items-center gap-1 text-[14.5px] font-semibold text-primary">Details <ArrowRightIcon className="size-3.5" /></Link>}>Your HomeTrust score</PanelTitle>
           <ScoreSummary />
           <div className="border-t pt-3.5 text-sm text-muted-foreground">Next steps to raise it: keep paying before the due date, and log repairs with a bill so they count as property care.</div>
         </Panel>
@@ -175,9 +189,12 @@ function Dashboard() {
                 <div key={e.id} className="flex items-center justify-between gap-4 border-t border-line-soft py-3 first:border-t-0">
                   <div className="min-w-0">
                     <Link href={`/listings/${e.listing.id}`} className="font-semibold hover:text-accent-foreground">{e.listing.title}</Link>
-                    <div className="text-sm text-muted-foreground">Sent {fmtDay(e.createdAt)}</div>
+                    <div className="text-sm text-muted-foreground">Sent {fmtDay(e.createdAt)}{e.listing.kind === "RENT" ? (e.scoreShared ? " · HomeTrust score shared" : " · score not shared") : ""}</div>
                   </div>
-                  <Pill tone={toneFor(e.status)}>{label(e.status)}</Pill>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {e.listing.kind === "RENT" && <ShareToggle e={e} />}
+                    <Pill tone={toneFor(e.status)}>{label(e.status)}</Pill>
+                  </div>
                 </div>
               ))}
             </div>
@@ -214,7 +231,7 @@ function Dashboard() {
       </div>
 
       <Panel className="gap-5">
-        <PanelTitle sub="Score matching against each owner&apos;s minimum arrives in Phase 4" action={<Link href="/search" className="inline-flex items-center gap-1 text-[14.5px] font-semibold text-primary">Find a home <ArrowRightIcon className="size-3.5" /></Link>}>Homes you might like</PanelTitle>
+        <PanelTitle sub="Homes whose minimum HomeTrust score you meet are marked on each listing" action={<Link href="/search" className="inline-flex items-center gap-1 text-[14.5px] font-semibold text-primary">Find a home <ArrowRightIcon className="size-3.5" /></Link>}>Homes you might like</PanelTitle>
         <QuickSearch />
         {latest.data?.items.length ? (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-5">

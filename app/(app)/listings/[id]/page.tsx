@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatINR, label, type ListingDTO } from "@/contracts";
-import { BedDoubleIcon, Building2Icon, CalendarIcon, CheckIcon, MapPinIcon, RulerIcon, ShieldCheckIcon, SofaIcon } from "lucide-react";
-import { Avatar, Bar, BuildingArt, Panel, PanelTitle, Page, PageTitle, Row, SampleTag } from "@/components/common";
+import { BedDoubleIcon, Building2Icon, CalendarIcon, CheckIcon, MapPinIcon, RulerIcon, SofaIcon } from "lucide-react";
+import { Avatar, BuildingArt, Panel, PanelTitle, Page, PageTitle, Row } from "@/components/common";
 import { serverGet } from "@/lib/server-api";
-import { EnquiryBox } from "./EnquiryBox";
+import { EnquiryBox, ScoreMatch } from "./EnquiryBox";
 import { ReportListing } from "./ReportListing";
 
 type Props = { params: Promise<{ id: string }> };
@@ -148,10 +148,7 @@ export default async function ListingPage({ params }: Props) {
                   <Row k="Security deposit" v={formatINR(l.depositPaise ?? 0)} />
                   <Row k="Minimum lease" v={`${l.minLeaseMonths} months`} />
                 </div>
-                <div className="flex gap-3 rounded-[10px] bg-white/10 px-4 py-3.5">
-                  <ShieldCheckIcon className="mt-0.5 size-4 shrink-0 text-teal" />
-                  <div><b className="block text-teal">Score matching is coming</b><span className="text-[13px] text-white/80">From Phase 4 you&apos;ll see your HomeTrust score next to this owner&apos;s minimum before you apply.</span></div>
-                </div>
+                <ScoreMatch minScore={l.minScore} />
               </>
             ) : (
               <>
@@ -159,17 +156,21 @@ export default async function ListingPage({ params }: Props) {
                 <div className="text-muted-foreground">{l.priceNegotiable ? "Price is negotiable" : "Fixed price"}</div>
               </>
             )}
-            {l.status === "ACTIVE" ? <EnquiryBox listingId={l.id} kind={l.kind} /> : <p className="text-sm text-muted-foreground">This home is no longer available.</p>}
+            {l.status === "ACTIVE" ? <EnquiryBox listingId={l.id} kind={l.kind} minScore={l.minScore} /> : <p className="text-sm text-muted-foreground">This home is no longer available.</p>}
             {l.status === "ACTIVE" && <ReportListing listingId={l.id} />}
           </Panel>
 
           <Panel className="gap-3.5">
-            <PanelTitle action={<SampleTag phase={4} />}>Owner</PanelTitle>
+            <PanelTitle>Owner</PanelTitle>
             <div className="flex items-center gap-3.5">
               <Avatar name={l.owner.name} size={48} />
-              <div className="flex-1"><div className="font-bold">{l.owner.name}</div><div className="text-[13px] text-muted-foreground">Owner · score arrives in Phase 4</div></div>
+              <div className="flex-1">
+                <div className="font-bold">{l.owner.name}</div>
+                <div className="text-[13px] text-muted-foreground">{l.ownerScore ? `Owner · HomeTrust ${l.ownerScore.band}${l.ownerScore.lowConfidence ? " · building history" : ""}` : "Owner · no HomeTrust score yet"}</div>
+              </div>
+              {l.ownerScore && <div className="text-right"><div className="font-display text-[34px] font-bold leading-none">{l.ownerScore.score}</div><div className="text-[12px] text-muted-foreground">of 900</div></div>}
             </div>
-            {[["Maintenance response", 84, "25%"], ["Listing honesty", 91, "15%"], ["Deposit return", 88, "15%"]].map(([n, v, w]) => <Bar key={n} name={n} value={v as number} weight={w as string} />)}
+            <div className="text-[13px] text-muted-foreground">An owner&apos;s score comes from how fast they answer repair tickets, review repair bills and return deposits, and whether their listings are accurate.</div>
           </Panel>
         </aside>
       </div>

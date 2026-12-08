@@ -10,6 +10,7 @@ import { FormSelect } from "@/components/form-select";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { useMyScore } from "@/lib/scores";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -21,6 +22,7 @@ const FURNISH_LABEL: Record<string, string> = { FULLY_FURNISHED: "Furnished", SE
 export function Filters({ params }: { params: Record<string, string> }) {
   const router = useRouter();
   const { user } = useAuth();
+  const myScore = useMyScore().data;
   const [kind, setKind] = useState<"RENT" | "SALE">(params.kind === "SALE" ? "SALE" : "RENT");
   const [beds, setBeds] = useState(params.minBedrooms ?? "");
   const [more, setMore] = useState(Boolean(params.propertyTypes || params.preferredTenants || params.petsAllowed || params.availableBy || params.q));
@@ -48,6 +50,7 @@ export function Filters({ params }: { params: Record<string, string> }) {
     const fu = fd.getAll("furnishing").join(",");
     if (fu) q.set("furnishing", fu);
     if (fd.get("petsAllowed")) q.set("petsAllowed", "true");
+    if (kind === "RENT" && fd.get("qualify") && myScore) q.set("qualifyScore", String(myScore.score));
     router.push(`/search?${q}`);
   }
 
@@ -56,7 +59,7 @@ export function Filters({ params }: { params: Record<string, string> }) {
       const filters: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(params)) {
         if (k === "page") continue;
-        filters[k] = ["minPrice", "maxPrice", "minBedrooms"].includes(k) ? Number(v) : k === "petsAllowed" ? v === "true" : ["propertyTypes", "furnishing"].includes(k) ? v.split(",") : v;
+        filters[k] = ["minPrice", "maxPrice", "minBedrooms", "qualifyScore"].includes(k) ? Number(v) : k === "petsAllowed" ? v === "true" : ["propertyTypes", "furnishing"].includes(k) ? v.split(",") : v;
       }
       const name = [params.city, params.q, params.minBedrooms && `${params.minBedrooms}+ BHK`, params.kind === "SALE" ? "buy" : "rent"].filter(Boolean).join(" · ") || "My search";
       return api("/saved-searches", { method: "POST", json: { name, filters } });
@@ -97,10 +100,15 @@ export function Filters({ params }: { params: Record<string, string> }) {
           <Check key={t} name="furnishing" value={t} defaultChecked={furn.has(t)}>{FURNISH_LABEL[t]}</Check>
         ))}
       </fieldset>
-      <Label className="items-start gap-2.5 rounded-xl bg-accent p-3 text-sm font-normal leading-normal text-accent-foreground opacity-80" title="Arrives with HomeTrust scores in Phase 4">
-        <Checkbox disabled className="mt-0.5 size-[18px]" />
-        <span>Only show homes I qualify for, based on my score <span className="block text-xs">Arrives with HomeTrust in Phase 4</span></span>
-      </Label>
+      {kind === "RENT" && (
+        <Label className={cn("items-start gap-2.5 rounded-xl bg-accent p-3 text-sm font-normal leading-normal text-accent-foreground", !myScore && "opacity-80")}>
+          <Checkbox name="qualify" defaultChecked={!!params.qualifyScore} disabled={!myScore} className="mt-0.5 size-[18px]" />
+          <span>
+            Only show homes I qualify for, based on my score
+            <span className="block text-xs">{myScore ? `Homes with no minimum, or a minimum of ${myScore.score} or less` : user ? "Loading your score…" : "Sign in to use your HomeTrust score"}</span>
+          </span>
+        </Label>
+      )}
       <Button variant="link" className="h-auto self-start p-0 text-sm text-accent-foreground has-[>svg]:px-0" onClick={() => setMore((m) => !m)} aria-expanded={more}>
         {more ? "Fewer filters" : "More filters"} {more ? <ChevronUpIcon /> : <ChevronDownIcon />}
       </Button>

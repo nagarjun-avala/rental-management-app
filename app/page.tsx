@@ -8,7 +8,13 @@ import { Bar, ButtonLink, Eyebrow, Gauge, Logo, Pill, Row } from "@/components/c
 import { QuickSearch } from "@/components/QuickSearch";
 import { OWNER_APP_URL } from "@/lib/links";
 import { serverGet } from "@/lib/server-api";
-import { OWNER_CATEGORIES, TENANT_CATEGORIES } from "@/lib/demo";
+import { HTS_MODEL } from "@/contracts";
+
+// Weights come from the live model (contracts/scores.ts); the bar values in the hero card are an illustration.
+const cats = (role: "TENANT" | "OWNER") => HTS_MODEL.roles[role].map((c) => ({ name: c.label, weight: `${Math.round(c.weight * 100)}%` }));
+const TENANT_CATEGORIES = cats("TENANT");
+const OWNER_CATEGORIES = cats("OWNER");
+const ILLUSTRATION = [96, 88, 74, 91];
 
 const FOR_TENANTS = [
   { k: "Find a home to rent or buy", v: "Filters show the owner's minimum score next to yours, so you know before you apply." },
@@ -133,7 +139,7 @@ export default function Landing() {
                 <div className="text-[13px] text-muted-foreground">An example score</div>
               </div>
               <div className="flex min-w-[220px] flex-1 flex-col gap-3">
-                {TENANT_CATEGORIES.slice(0, 4).map((c) => <Bar key={c.name} name={c.name} weight={c.weight} value={c.val} />)}
+                {TENANT_CATEGORIES.slice(0, 4).map((c, i) => <Bar key={c.name} name={c.name} weight={c.weight} value={ILLUSTRATION[i]!} />)}
               </div>
             </div>
           </div>

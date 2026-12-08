@@ -2,9 +2,9 @@
 import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import { FileTextIcon, HomeIcon, SearchIcon, ShieldCheckIcon, WalletIcon, WrenchIcon } from "lucide-react";
-import { ButtonLink, scoreBand } from "./common";
+import { ButtonLink } from "./common";
 import { useAuth } from "@/lib/auth";
-import { DEMO_SCORE } from "@/lib/demo";
+import { useMyScore } from "@/lib/scores";
 import { SideCard, Sidebar, Topbar, type NavItem } from "./Shell";
 
 const NAV: NavItem[] = [
@@ -23,8 +23,12 @@ function useTenantNav() {
   return { signedOut, nav: signedOut ? PUBLIC_NAV : NAV, logoHref: user ? "/dashboard" : "/" };
 }
 
-// HomeTrust is sample data until Phase 4; the card says so.
-const scoreCard = <SideCard href="/hometrust" icon={<ShieldCheckIcon />} title={`HomeTrust ${DEMO_SCORE}`} sub={`${scoreBand(DEMO_SCORE)} · sample until Phase 4`} />;
+/** The sidebar's HomeTrust card: the tenant's live score and band. */
+function ScoreCard() {
+  const s = useMyScore().data;
+  return <SideCard href="/hometrust" icon={<ShieldCheckIcon />} title={s ? `HomeTrust ${s.score}` : "HomeTrust"} sub={s ? `${s.band}${s.lowConfidence ? " · building history" : ""}` : "Your rental score"} />;
+}
+const scoreCard = <ScoreCard />;
 
 export function TenantSidebar() {
   const { nav, logoHref, signedOut } = useTenantNav();

@@ -3,6 +3,7 @@ import { use } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { LeaseDTO } from "@/contracts";
 import { LeaseDetails, NoticeForm } from "@/components/LeaseDetails";
+import { LeaseMaintenance } from "@/components/LeaseMaintenance";
 import { Panel, ErrorText, Loading, Page } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
@@ -46,6 +47,7 @@ function LeasePage({ id }: { id: string }) {
           <NoticeForm lease={l} pending={act.isPending} onSubmit={(body) => act.mutate({ action: "notice", body })} />
         </Panel>
       )}
+      <LeaseMaintenance lease={l} />
     </Page>
   );
 }

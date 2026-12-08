@@ -30,6 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const shortDate = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
+const pctOf = (bps: number) => `${bps / 100}%`;
+
 export default async function ListingPage({ params }: Props) {
   const l = await load((await params).id);
   const p = l.property;
@@ -119,11 +121,11 @@ export default async function ListingPage({ params }: Props) {
 
           {l.kind === "RENT" && (
             <Panel className="gap-3">
-              <PanelTitle action={<SampleTag phase={3} />} sub="These are the owner's terms. They are part of your lease.">How maintenance works here</PanelTitle>
+              <PanelTitle sub="How tickets, repairs and the deposit work on HomeLedger. Your lease shows the exact response times.">How maintenance works here</PanelTitle>
               {[
-                ["Ticket response", "The owner replies to every ticket within 24 hours, and within 4 hours when it is marked urgent."],
-                ["Repairs you pay for", "Repairs up to 30% of one month's rent per lease are credited against your next rent once the owner approves the bill."],
-                ["Deposit return", "Returned within 15 days of move-out, with a list of any deductions."],
+                ["Ticket response", "Owners reply within 4 hours to urgent tickets (no water, no power, gas, locks) and within 48 hours to normal ones, unless your lease promises faster. Missed times are flagged and count in the owner's HomeTrust score."],
+                ["Repairs you pay for", `Upload the bill; once the owner approves it (or doesn't answer in 7 days) it comes off your rent, up to ${pctOf(l.repairCreditCapBps ?? 3000)} of a month's rent per invoice. The rest carries forward.`],
+                ["Deposit return", "Due back within 30 days of move-out, with any deductions listed. You can accept them or ask HomeLedger to decide."],
               ].map(([k, v]) => (
                 <div key={k} className="flex flex-wrap gap-3.5 border-t border-line-soft py-3">
                   <div className="flex-[0_0_150px] font-semibold">{k}</div>

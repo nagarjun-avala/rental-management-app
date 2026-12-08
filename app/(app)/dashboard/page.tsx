@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { QuickSearch } from "@/components/QuickSearch";
 import { api } from "@/lib/api";
 import { RequireAuth, useAuth } from "@/lib/auth";
-import { DEMO_TICKETS } from "@/lib/demo";
+import { SlaLine, TicketStatusPill } from "@/components/maintenance";
+import { pct, useCredit, useTickets } from "@/lib/maintenance";
 import { fmtDate, InvoiceBreakdown, InvoicePill, periodLabel, StatementTable } from "@/components/billing";
 import { ArrowRightIcon, CheckIcon, FileTextIcon, PlusIcon, ShieldCheckIcon, WalletIcon, WrenchIcon, XIcon } from "lucide-react";
 
@@ -85,6 +86,8 @@ function Dashboard() {
   const paidRent = (history.data?.items ?? []).filter((i) => i.kind === "RENT" && i.status === "PAID");
   const onTime = paidRent.filter((i) => i.paidOnTime).length;
   const credits = (history.data?.items ?? []).reduce((s, i) => s + i.creditPaise, 0);
+  const tickets = useTickets();
+  const credit = useCredit(home?.id);
   const toQuery = (f: Record<string, unknown>) =>
     new URLSearchParams(Object.entries(f).map(([k, v]) => [k, Array.isArray(v) ? v.join(",") : String(v)])).toString();
   const nowMin = useClientNow();
@@ -137,16 +140,20 @@ function Dashboard() {
 
       <div className="flex flex-wrap items-stretch gap-5">
         <Panel className="flex-[1_1_520px]">
-          <PanelTitle action={<div className="flex flex-wrap items-center gap-2.5"><SampleTag phase={3} /><ButtonLink href="/maintenance" variant="outline"><PlusIcon /> Raise a ticket</ButtonLink></div>}>Maintenance</PanelTitle>
-          <div className="flex flex-col">
-            {DEMO_TICKETS.map((t) => (
-              <div key={t.title} className="flex items-center justify-between gap-4 border-t border-line-soft py-3.5 first:border-t-0">
-                <div className="min-w-0"><div className="font-semibold">{t.title}</div><div className="text-sm text-muted-foreground">{t.meta}</div></div>
-                <Pill tone={t.tone}>{t.status}</Pill>
-              </div>
-            ))}
-          </div>
-          <Callout tone="muted">Paid for a repair yourself? Upload the bill. Once your owner approves it, the amount comes off your next rent. Limit: 30% of one month&apos;s rent per lease.</Callout>
+          <PanelTitle action={home && <ButtonLink href="/maintenance" variant="outline"><PlusIcon /> Raise a ticket</ButtonLink>}>Maintenance</PanelTitle>
+          {tickets.data?.items.length ? (
+            <div className="flex flex-col">
+              {tickets.data.items.slice(0, 4).map((t) => (
+                <Link key={t.id} href={`/maintenance/${t.id}`} className="flex items-center justify-between gap-4 border-t border-line-soft py-3.5 first:border-t-0">
+                  <div className="min-w-0"><div className="font-semibold hover:text-accent-foreground">{t.title}</div><SlaLine t={t} /></div>
+                  <TicketStatusPill s={t.status} />
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <Empty>{tickets.isLoading ? "Loading…" : home ? "No tickets. Raise one when something needs fixing." : "Tickets open once you have a lease."}</Empty>
+          )}
+          {home && <Callout tone="muted">Paid for a repair yourself? Upload the bill. Once your owner approves it, the amount comes off your next rent, up to {credit.data ? pct(credit.data.capBps) : "30%"} of a month&apos;s rent per invoice; the rest carries forward.</Callout>}
         </Panel>
 
         <Panel className="flex-[1_1_520px]">

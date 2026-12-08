@@ -1,9 +1,8 @@
 /**
  * Sample data for screens whose features arrive in later phases
- * (Phase 3 maintenance, Phase 4 HomeTrust score). Payments are real since Phase 2.
+ * (Phase 4 HomeTrust score). Payments are real since Phase 2, maintenance since Phase 3.
  * Every screen that uses it shows a "Sample data" tag.
  */
-import type { Tone } from "@/components/common";
 
 export const DEMO_SCORE = 782;
 export const TENANT_CATEGORIES = [
@@ -23,21 +22,6 @@ export const OWNER_CATEGORIES = [
   { name: "Tenant ratings", weight: "15%" },
   { name: "Compliance and KYC", weight: "10%" },
   { name: "Tenant retention", weight: "5%" },
-];
-
-export const DEMO_TICKETS: { title: string; meta: string; status: string; tone: Tone }[] = [
-  { title: "Kitchen tap leaking", meta: "Raised 28 Nov · Plumber visits Fri 4 Dec", status: "In progress", tone: "info" },
-  { title: "Geyser repair, paid by you", meta: "₹1,500 · Bill uploaded 22 Nov · Approved 24 Nov", status: "Credit applied", tone: "good" },
-  { title: "Bedroom window latch", meta: "Raised 14 Nov · Closed 18 Nov", status: "Resolved", tone: "muted" },
-];
-
-
-export const DEMO_TICKET_STEPS = [
-  { title: "Raised", meta: "28 Nov, 6:15 pm", done: true },
-  { title: "Acknowledged", meta: "29 Nov, 9:02 am · 15 hours", done: true },
-  { title: "Vendor assigned", meta: "29 Nov · Ravi Plumbing, visits Fri 4 Dec", done: true },
-  { title: "Fixed", meta: "Waiting for the visit", done: false },
-  { title: "Rate the owner", meta: "Opens when you confirm it is fixed", done: false },
 ];
 
 export const DEMO_SCORE_HISTORY = { months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], vals: [731, 736, 740, 745, 751, 755, 760, 766, 770, 768, 776, 782] };

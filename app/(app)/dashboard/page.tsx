@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatINR, label, type EnquiryDTO, type InvoiceListDTO, type LeaseDTO, type LeaseStatementDTO, type ListingDTO, type Paginated, type SavedSearchDTO } from "@/contracts";
 import { ListingCard } from "@/components/ListingCard";
 import { ScoreSummary } from "@/components/ScoreBits";
+import { RatingPrompts } from "@/components/trust";
 import { ButtonLink, Callout, Panel, PanelTitle, Empty, Page, PageTitle, Pill, Stat, toneFor } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { QuickSearch } from "@/components/QuickSearch";
@@ -134,13 +135,15 @@ function Dashboard() {
         </Callout>
       ))}
 
+      <RatingPrompts />
+
       <div className="flex flex-wrap items-stretch gap-5">
         <RentCard home={home} loading={leases.isLoading} />
 
         <Panel className="flex-[1.4_1_560px] gap-5">
           <PanelTitle action={<Link href="/hometrust" className="inline-flex items-center gap-1 text-[14.5px] font-semibold text-primary">Details <ArrowRightIcon className="size-3.5" /></Link>}>Your HomeTrust score</PanelTitle>
           <ScoreSummary />
-          <div className="border-t pt-3.5 text-sm text-muted-foreground">Next steps to raise it: keep paying before the due date, and log repairs with a bill so they count as property care.</div>
+          <div className="border-t pt-3.5 text-sm text-muted-foreground">Next steps to raise it: keep paying before the due date, log repairs with a bill so they count as property care, and <Link href="/verification" className="font-semibold text-primary">verify your ID, income and references</Link>.</div>
         </Panel>
       </div>
 

@@ -5,6 +5,7 @@ import type { LeaseDTO } from "@/contracts";
 import { LeaseDetails, NoticeForm } from "@/components/LeaseDetails";
 import { LeaseMaintenance } from "@/components/LeaseMaintenance";
 import { Panel, ErrorText, Loading, Page } from "@/components/common";
+import { AgreementButton, ReceiptsPanel } from "@/components/trust";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { RequireAuth } from "@/lib/auth";
@@ -45,6 +46,18 @@ function LeasePage({ id }: { id: string }) {
             <p className="text-muted-foreground">Give at least {l.noticePeriodDays} days&apos; notice.</p>
           </div>
           <NoticeForm lease={l} pending={act.isPending} onSubmit={(body) => act.mutate({ action: "notice", body })} />
+        </Panel>
+      )}
+      {["ACTIVE", "NOTICE", "ENDED"].includes(l.status) && (
+        <Panel>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-[16.5px] font-bold tracking-[-.02em]">Documents</h2>
+              <p className="text-[13.5px] text-muted-foreground">Your rental agreement, made from the terms you accepted.</p>
+            </div>
+            <AgreementButton leaseId={l.id} />
+          </div>
+          <ReceiptsPanel leaseId={l.id} />
         </Panel>
       )}
       <LeaseMaintenance lease={l} />

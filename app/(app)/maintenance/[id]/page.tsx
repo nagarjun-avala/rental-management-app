@@ -7,6 +7,7 @@ import { maintenanceLabel, type TicketDTO } from "@/contracts";
 import { Callout, ErrorText, Loading, Page, PageTitle, Panel, PanelTitle, Row } from "@/components/common";
 import { CommentBox, EscalateButton, SlaLine, TicketPhotos, TicketStatusPill, TicketSteps, TicketThread, UrgencyPill, isOpenTicket } from "@/components/maintenance";
 import { Button } from "@/components/ui/button";
+import { RatingPrompts } from "@/components/trust";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
 import { RequireAuth } from "@/lib/auth";
@@ -52,6 +53,7 @@ function TicketView({ id }: { id: string }) {
         </Panel>
       )}
       <ErrorText error={act.error} />
+      {t.status === "CONFIRMED" && <RatingPrompts ticketId={t.id} />}
 
       <div className="flex flex-wrap items-start gap-6">
         <div className="flex min-w-0 flex-[2_1_520px] flex-col gap-6">

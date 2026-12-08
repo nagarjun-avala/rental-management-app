@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { billingLabel, formatINR, type InvoiceDTO, type InvoiceListDTO, type LeaseDTO, type LeaseStatementDTO } from "@/contracts";
 import { Callout, Empty, Loading, Page, PageTitle, Panel, PanelTitle, Pill, Row, toneFor } from "@/components/common";
 import { fmtDate, fmtShort, InvoiceBreakdown, InvoicePill, OfflinePaymentForm, PayOnlineButton, periodLabel, StatementTable } from "@/components/billing";
+import { ReceiptsPanel } from "@/components/trust";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api";
@@ -162,6 +163,10 @@ function Payments() {
         ) : (
           <Empty>No invoices yet. Your first one is issued a week before rent is due.</Empty>
         )}
+      </Panel>
+
+      <Panel>
+        <ReceiptsPanel leaseId={home.id} />
       </Panel>
 
       {statement.data && statement.data.lines.length > 0 && (

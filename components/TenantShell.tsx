@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
-import { FileTextIcon, HomeIcon, SearchIcon, ShieldCheckIcon, WalletIcon, WrenchIcon } from "lucide-react";
+import { BadgeCheckIcon, FileTextIcon, StarIcon, HomeIcon, SearchIcon, ShieldCheckIcon, WalletIcon, WrenchIcon } from "lucide-react";
 import { ButtonLink } from "./common";
 import { useAuth } from "@/lib/auth";
 import { useMyScore } from "@/lib/scores";
@@ -14,6 +14,8 @@ const NAV: NavItem[] = [
   { href: "/payments", label: "Payments", icon: <WalletIcon /> },
   { href: "/hometrust", label: "HomeTrust", icon: <ShieldCheckIcon /> },
   { href: "/leases", label: "Lease", icon: <FileTextIcon /> },
+  { href: "/reviews", label: "Reviews", icon: <StarIcon /> },
+  { href: "/verification", label: "Verification", icon: <BadgeCheckIcon /> },
 ];
 const PUBLIC_NAV: NavItem[] = [{ href: "/search", label: "Find a home", icon: <SearchIcon />, match: ["/listings"] }];
 

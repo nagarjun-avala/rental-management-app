@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { formatINR, label, type ListingDTO } from "@/contracts";
 import { BedDoubleIcon, Building2Icon, CalendarIcon, CheckIcon, MapPinIcon, RulerIcon, SofaIcon } from "lucide-react";
 import { Avatar, BuildingArt, Panel, PanelTitle, Page, PageTitle, Row } from "@/components/common";
+import { Badges, RatingLine } from "@/components/trust";
 import { serverGet } from "@/lib/server-api";
 import { EnquiryBox, ScoreMatch } from "./EnquiryBox";
 import { ReportListing } from "./ReportListing";
@@ -170,6 +171,12 @@ export default async function ListingPage({ params }: Props) {
               </div>
               {l.ownerScore && <div className="text-right"><div className="font-display text-[34px] font-bold leading-none">{l.ownerScore.score}</div><div className="text-[12px] text-muted-foreground">of 900</div></div>}
             </div>
+            {l.ownerTrust && (
+              <div className="flex flex-col gap-2">
+                <RatingLine average={l.ownerTrust.rating.average} count={l.ownerTrust.rating.count} empty="No tenant ratings yet" />
+                <Badges badges={l.ownerTrust.badges} />
+              </div>
+            )}
             <div className="text-[13px] text-muted-foreground">An owner&apos;s score comes from how fast they answer repair tickets, review repair bills and return deposits, and whether their listings are accurate.</div>
           </Panel>
         </aside>

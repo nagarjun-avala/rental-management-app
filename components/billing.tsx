@@ -44,6 +44,7 @@ export function InvoiceBreakdown({ i }: { i: InvoiceDTO }) {
       {i.paidPaise > 0 && <Row k="Paid so far" v={<span className="text-accent-foreground">−{formatINR(i.paidPaise)}</span>} />}
       {i.pendingPaise > 0 && <Row k="Waiting for owner to confirm" v={formatINR(i.pendingPaise)} />}
       <Row k={i.status === "PAID" ? "Total paid" : "Left to pay"} v={formatINR(i.status === "PAID" ? i.totalPaise : i.outstandingPaise)} strong />
+      {i.backdated && <p className="text-xs text-muted-foreground">This month was due before you accepted the lease, so it has no late fee and doesn&apos;t affect your HomeTrust score.</p>}
     </div>
   );
 }

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { formatINR, label, type ListingDTO } from "@/contracts";
-import { BedDoubleIcon, Building2Icon, CalendarIcon, CheckIcon, MapPinIcon, RulerIcon, SofaIcon } from "lucide-react";
-import { Avatar, BuildingArt, Panel, PanelTitle, Page, PageTitle, Row } from "@/components/common";
+import { formatINR, label, type HomeReviewsDTO, type ListingDTO } from "@/contracts";
+import { ArrowRightIcon, BedDoubleIcon, Building2Icon, CalendarIcon, CheckIcon, GlobeIcon, MapPinIcon, RulerIcon, SofaIcon } from "lucide-react";
+import { Avatar, ButtonLink, BuildingArt, Empty, Panel, PanelTitle, Page, PageTitle, Row } from "@/components/common";
+import { CategoryAverages, HomeRatingBadge, RatingSummary, ReviewItem } from "@/components/reviews";
 import { Badges, RatingLine } from "@/components/trust";
 import { serverGet } from "@/lib/server-api";
 import { EnquiryBox, ScoreMatch } from "./EnquiryBox";
@@ -34,7 +35,9 @@ const shortDate = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: 
 const pctOf = (bps: number) => `${bps / 100}%`;
 
 export default async function ListingPage({ params }: Props) {
-  const l = await load((await params).id);
+  const id = (await params).id;
+  const [l, rv] = await Promise.all([load(id), serverGet<HomeReviewsDTO>(`/listings/${encodeURIComponent(id)}/reviews`, 0)]);
+  const reviews = rv.ok ? rv.data : null;
   const p = l.property;
   const photos = p.photos;
 
@@ -67,6 +70,7 @@ export default async function ListingPage({ params }: Props) {
             <MapPinIcon className="size-4 shrink-0" />
             {p.locality}, {p.city}
             {l.publishedAt && <> · Listed {shortDate(l.publishedAt)}</>}
+            {l.homeRating && <> · <HomeRatingBadge rating={l.homeRating} /></>}
             {l.status !== "ACTIVE" && <b className="text-bad-fg"> · No longer available</b>}
           </span>
         }
@@ -117,6 +121,32 @@ export default async function ListingPage({ params }: Props) {
             <Panel className="gap-3">
               <PanelTitle sub="Set by the owner. They become part of your lease.">House rules</PanelTitle>
               {l.houseRules.map((r) => <div key={r} className="border-t border-line-soft py-3 first-of-type:border-t-0">{r}</div>)}
+            </Panel>
+          )}
+
+          {reviews && (
+            <Panel id="reviews" className="gap-4">
+              <PanelTitle
+                sub="Only tenants who held a lease here can review the home. Reviews open after the lease ends."
+                action={<span className="inline-flex items-center gap-1.5 rounded-full bg-info-bg px-3 py-1 text-[12.5px] font-semibold text-info-fg"><GlobeIcon className="size-3.5" /> Visible to all tenants</span>}
+              >
+                Reviews of this home
+              </PanelTitle>
+              {reviews.count > 0 ? (
+                <>
+                  <RatingSummary average={reviews.average} count={reviews.count} who={reviews.count === 1 ? "review from a past tenant" : "reviews from past tenants"} distribution={reviews.distribution} />
+                  {reviews.questions.length > 0 && <div className="border-t border-line-soft pt-4"><CategoryAverages items={reviews.questions} /></div>}
+                </>
+              ) : (
+                <Empty>No reviews yet. This home&apos;s rating shows here once a past tenant rates it.</Empty>
+              )}
+              {reviews.items.length > 0 && (
+                <div className="border-t border-line-soft pt-2">
+                  {reviews.items.map((r) => (
+                    <ReviewItem key={r.id} review={r} stars={r.homeRating ?? r.rating} meta={`Past tenant · verified lease`} />
+                  ))}
+                </div>
+              )}
             </Panel>
           )}
 
@@ -173,10 +203,11 @@ export default async function ListingPage({ params }: Props) {
             </div>
             {l.ownerTrust && (
               <div className="flex flex-col gap-2">
-                <RatingLine average={l.ownerTrust.rating.average} count={l.ownerTrust.rating.count} empty="No tenant ratings yet" />
+                {l.ownerTrust.rating && <RatingLine average={l.ownerTrust.rating.average} count={l.ownerTrust.rating.count} empty="No tenant ratings yet" />}
                 <Badges badges={l.ownerTrust.badges} />
               </div>
             )}
+            <ButtonLink variant="outline" href={`/owners/${l.owner.id}`}>See owner profile and reviews <ArrowRightIcon /></ButtonLink>
             <div className="text-[13px] text-muted-foreground">An owner&apos;s score comes from how fast they answer repair tickets, review repair bills and return deposits, and whether their listings are accurate.</div>
           </Panel>
         </aside>

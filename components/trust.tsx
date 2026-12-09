@@ -71,8 +71,18 @@ export function RateDialog({ item, open, onOpenChange }: { item: PendingReviewDT
   const [rating, setRating] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [comment, setComment] = useState("");
+  const [homeRating, setHomeRating] = useState(0);
+  const [homeAnswers, setHomeAnswers] = useState<Record<string, number>>({});
+  const ratesHome = !!item.homeQuestions?.length;
   const send = useMutation({
-    mutationFn: () => api<ReviewDTO>("/reviews", { method: "POST", json: { kind: item.kind, leaseId: item.leaseId, ticketId: item.ticketId ?? undefined, rating, answers, comment: comment.trim() || undefined } }),
+    mutationFn: () =>
+      api<ReviewDTO>("/reviews", {
+        method: "POST",
+        json: {
+          kind: item.kind, leaseId: item.leaseId, ticketId: item.ticketId ?? undefined, rating, answers, comment: comment.trim() || undefined,
+          ...(ratesHome && homeRating ? { homeRating, homeAnswers } : {}),
+        },
+      }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["reviews"] });
       onOpenChange(false);
@@ -87,11 +97,30 @@ export function RateDialog({ item, open, onOpenChange }: { item: PendingReviewDT
             {item.subject}. Your rating stays sealed until {item.ratee.name.split(" ")[0]} rates you too, or the window closes on {fmtDay(item.closesAt)}.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex flex-col gap-3">
+        <div className="flex max-h-[65vh] flex-col gap-3 overflow-y-auto pr-1">
+          {ratesHome && (
+            <div className="flex items-center justify-between gap-2 text-sm font-semibold">
+              The owner · {item.ratee.name}
+              <Pill tone="info" className="px-2 py-0.5 text-[11.5px]">Public to all tenants</Pill>
+            </div>
+          )}
           <StarInput label="Overall" value={rating} onChange={setRating} />
           {item.questions.map((q) => (
             <StarInput key={q.key} label={q.label} value={answers[q.key] ?? 0} onChange={(v) => setAnswers((a) => ({ ...a, [q.key]: v }))} />
           ))}
+          {ratesHome && (
+            <>
+              <div className="mt-2 flex items-center justify-between gap-2 border-t pt-3 text-sm font-semibold">
+                The home{item.property ? ` · ${item.property.title}` : ""}
+                <Pill tone="info" className="px-2 py-0.5 text-[11.5px]">Shown on the search card</Pill>
+              </div>
+              <StarInput label="Overall" value={homeRating} onChange={setHomeRating} />
+              {item.homeQuestions!.map((q) => (
+                <StarInput key={q.key} label={q.label} value={homeAnswers[q.key] ?? 0} onChange={(v) => setHomeAnswers((a) => ({ ...a, [q.key]: v }))} />
+              ))}
+              {!homeRating && Object.keys(homeAnswers).length > 0 && <p className="text-[12.5px] text-warn-fg">Give the home an overall rating too.</p>}
+            </>
+          )}
           <Field label="Comment (optional)" hint="Stick to the tenancy: no personal details or insults. Comments can be reported and hidden.">
             <Textarea value={comment} onChange={(e) => setComment(e.target.value)} maxLength={1000} rows={3} />
           </Field>
@@ -99,7 +128,7 @@ export function RateDialog({ item, open, onOpenChange }: { item: PendingReviewDT
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button disabled={!rating || send.isPending} onClick={() => send.mutate()}>{send.isPending ? "Sending…" : "Submit rating"}</Button>
+          <Button disabled={!rating || (Object.keys(homeAnswers).length > 0 && !homeRating) || send.isPending} onClick={() => send.mutate()}>{send.isPending ? "Sending…" : "Submit rating"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -175,9 +204,10 @@ export function ReviewCard({ review, perspective, canReport }: { review: ReviewD
         <p className="text-sm">“{review.comment}”</p>
       ) : review.hidden ? (
         <p className="text-[13px] italic text-muted-foreground">Comment hidden by HomeLedger{review.hiddenReason && perspective === "given" ? `: ${review.hiddenReason}` : ""}.</p>
-      ) : review.hasComment ? (
-        <p className="text-[13px] italic text-muted-foreground">Comments are shown to people with an open enquiry or lease with them.</p>
       ) : null}
+      {review.homeRating != null && perspective !== "received" && (
+        <div className="flex items-center gap-2 text-[13px] text-muted-foreground">Home: <Stars value={review.homeRating} size={13} /></div>
+      )}
       {canReport && review.comment && !review.hidden && <div className="-ml-2"><ReportButton review={review} /></div>}
     </div>
   );
@@ -429,7 +459,13 @@ export function UserTrustBlock({ userId, badges }: { userId: string; badges?: st
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex flex-wrap items-center gap-3">
-        {d ? <RatingLine average={d.average} count={d.count} /> : <span className="text-[13px] text-muted-foreground">Loading ratings…</span>}
+        {!d ? (
+          <span className="text-[13px] text-muted-foreground">Loading ratings…</span>
+        ) : d.ratingsVisible === false ? (
+          <span className="text-[13px] text-muted-foreground">Ratings are private</span>
+        ) : (
+          <RatingLine average={d.average} count={d.count} />
+        )}
         {shown && <Badges badges={shown} empty={<span className="text-[13px] text-muted-foreground">No verification yet</span>} />}
       </div>
       {d && d.questions.length > 0 && (

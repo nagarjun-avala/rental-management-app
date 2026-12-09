@@ -7,6 +7,7 @@ const SORTS = [
   ["price_asc", "Price: low to high"],
   ["price_desc", "Price: high to low"],
   ["available_soonest", "Available soonest"],
+  ["rating", "Top rated"],
 ] as const;
 
 export function SortSelect({ params }: { params: Record<string, string> }) {

@@ -1,9 +1,13 @@
 import Link from "next/link";
-import { BedDoubleIcon, MapPinIcon, RulerIcon } from "lucide-react";
+import { BedDoubleIcon, MapPinIcon, RulerIcon, StarIcon } from "lucide-react";
 import { formatINR, label, type ListingDTO } from "@/contracts";
 import { BuildingArt } from "@/components/common";
+import { HomeRatingBadge } from "@/components/reviews";
 
-/** Listing card (Midnight "Find a home"). Real photo when there is one, building illustration otherwise. */
+/**
+ * Listing card (Midnight "Find a home"). Real photo when there is one, building illustration otherwise.
+ * Reviews: the home's own rating from past tenants, and the owner's rating, when the API sends them (search).
+ */
 export function ListingCard({ l, surface = "surface" }: { l: ListingDTO; surface?: "surface" | "bg" }) {
   const photo = l.property.photos[0]?.url;
   const p = l.property;
@@ -25,6 +29,12 @@ export function ListingCard({ l, surface = "surface" }: { l: ListingDTO; surface
           <span className="flex items-center gap-1.5"><BedDoubleIcon className="size-3.5" />{p.bedrooms} BHK</span>
           {p.areaSqft ? <span className="flex items-center gap-1.5"><RulerIcon className="size-3.5" />{p.areaSqft.toLocaleString("en-IN")} sq ft</span> : null}
         </div>
+        {l.homeRating && (
+          <div className="mt-2.5 flex items-center gap-2">
+            <HomeRatingBadge rating={l.homeRating} />
+            {l.homeRating.count > 0 && <span className="text-[12px] text-muted-foreground">from past tenants</span>}
+          </div>
+        )}
         <div className="mt-3.5 flex items-end justify-between gap-2 border-t border-line-soft pt-3.5">
           <div className="tabular text-xl font-bold">
             {l.kind === "RENT" ? (
@@ -36,9 +46,15 @@ export function ListingCard({ l, surface = "surface" }: { l: ListingDTO; surface
               formatINR(l.salePricePaise ?? 0)
             )}
           </div>
-          <span className="text-[12.5px] text-muted-foreground">
-            {l.kind === "RENT" ? `Deposit ${formatINR(l.depositPaise ?? 0)}` : l.priceNegotiable ? "Negotiable" : "Fixed price"}
-          </span>
+          {l.ownerRating?.average != null && l.ownerRating.count > 0 ? (
+            <span className="flex items-center gap-1 text-[12.5px] font-semibold text-accent-foreground" title={`Owner rated ${l.ownerRating.average.toFixed(1)} by ${l.ownerRating.count} tenants`}>
+              <StarIcon className="size-3.5 fill-current" /> Owner {l.ownerRating.average.toFixed(1)}
+            </span>
+          ) : (
+            <span className="text-[12.5px] text-muted-foreground">
+              {l.kind === "RENT" ? `Deposit ${formatINR(l.depositPaise ?? 0)}` : l.priceNegotiable ? "Negotiable" : "Fixed price"}
+            </span>
+          )}
         </div>
       </div>
     </article>

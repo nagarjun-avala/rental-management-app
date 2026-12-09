@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { billingLabel, formatINR, type InvoiceDTO, type InvoiceListDTO, type LeaseDTO, type LeaseStatementDTO } from "@/contracts";
 import { Callout, Empty, Loading, Page, PageTitle, Panel, PanelTitle, Pill, Row, toneFor } from "@/components/common";
-import { fmtDate, fmtShort, InvoiceBreakdown, InvoicePill, OfflinePaymentForm, PayOnlineButton, periodLabel, StatementTable } from "@/components/billing";
+import { fmtDate, fmtShort, InvoiceBreakdown, InvoicePill, OfflinePaymentForm, PayByUpiButton, PayOnlineButton, periodLabel, StatementTable } from "@/components/billing";
 import { ReceiptsPanel } from "@/components/trust";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -94,20 +94,23 @@ function Payments() {
                 <div className="rounded-[10px] bg-white/10 px-3.5 py-3 text-[13px]">A late fee of {formatINR(home.lateFeePerDayPaise)} a day applies after {home.lateFeeGraceDays} days of grace, as agreed in your lease.</div>
               )}
               <div className="flex flex-wrap items-center gap-2">
-                {current.onlinePayable && <PayOnlineButton invoice={current} />}
-                {!offline && <Button variant="ghost" className="border-0" onClick={() => setOffline(true)}>Record a cash/UPI payment</Button>}
+                {current.upi && <PayByUpiButton invoice={current} />}
+                {current.onlinePayable && <PayOnlineButton invoice={current} size={current.upi ? "default" : "lg"} />}
+                {!offline && <Button variant="ghost" className="border-0" onClick={() => setOffline(true)}>{current.upi ? "Paid another way?" : "Record a cash/UPI payment"}</Button>}
               </div>
               <div className="text-[13px] text-muted-foreground">
-                {current.onlinePayable
-                  ? `UPI, cards, net banking and wallets through Razorpay. The money goes straight to ${home.owner.name}'s verified bank account.`
-                  : `${home.owner.name} hasn't set up online rent collection yet. Pay them directly and record the payment here.`}
+                {current.upi
+                  ? `Scan the QR or tap to open your UPI app: the money goes straight to ${home.owner.name}. Then add the UTR and a receipt screenshot, and ${home.owner.name} confirms it.`
+                  : current.onlinePayable
+                    ? `UPI, cards, net banking and wallets through Razorpay. The money goes straight to ${home.owner.name}'s verified bank account.`
+                    : `Pay ${home.owner.name} directly, then record the payment here with a receipt so they can confirm it.`}
               </div>
             </Panel>
             <YearPanel all={all} next={current} />
           </div>
           {offline && (
             <Panel className="gap-3">
-              <PanelTitle sub="Cash, UPI to their number or a bank transfer: record it here and your owner confirms it.">Record a payment to {home.owner.name}</PanelTitle>
+              <PanelTitle sub="Cash, UPI or a bank transfer: record it here with the receipt and your owner confirms it.">Record a payment to {home.owner.name}</PanelTitle>
               <OfflinePaymentForm invoice={current} onDone={() => setOffline(false)} />
             </Panel>
           )}

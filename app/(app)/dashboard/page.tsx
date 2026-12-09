@@ -67,7 +67,7 @@ function RentCard({ home, loading }: { home?: LeaseDTO; loading: boolean }) {
           {open.length > 1 && <div className="text-sm text-muted-foreground">Includes {open.length - 1} more unpaid {open.length === 2 ? "invoice" : "invoices"}.</div>}
           <div className="flex flex-wrap items-center gap-3">
             <ButtonLink href="/payments" size="lg"><WalletIcon /> Pay {formatINR(owed)}</ButtonLink>
-            <span className="text-sm text-muted-foreground">{next.onlinePayable ? "UPI, card or net banking" : "Paid your owner directly? Record it there."}</span>
+            <span className="text-sm text-muted-foreground">{next.upi ? "Pay by UPI straight to your owner" : next.onlinePayable ? "UPI, card or net banking" : "Paid your owner directly? Record it there."}</span>
           </div>
         </>
       ) : (

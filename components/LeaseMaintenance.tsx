@@ -62,6 +62,9 @@ function DepositPanel({ lease }: { lease: LeaseDTO }) {
             {d.creditsPaise > 0 && <Row k="Unused repair credit" v={`+${formatINR(d.creditsPaise)}`} />}
             <Row k="Refund to you" v={<b className="text-lg">{formatINR(d.refundPaise)}</b>} strong />
           </div>
+          {d.deductions.some((x) => x.category === "UNPAID_RENT") && (
+            <Callout tone="muted">{d.rentSettledPaise > 0 ? `${formatINR(d.rentSettledPaise)} of your deposit paid your unpaid rent invoices, so that rent won't be charged again.` : "Unpaid rent deductions pay your open rent invoices when you accept, so that rent won't be charged again."}</Callout>
+          )}
           {d.overdue && <Callout>The refund is late. You can ask HomeLedger to step in.</Callout>}
           {d.status === "REFUNDED" && <Callout>Your owner recorded the refund on {fmtDate(d.refundedAt!)}{d.refundReference ? ` (ref ${d.refundReference})` : ""}.</Callout>}
           <ErrorText error={accept.error} />

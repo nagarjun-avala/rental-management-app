@@ -26,6 +26,12 @@ export function InvoicePill({ i }: { i: InvoiceDTO }) {
   return <Pill tone={i.status === "PAID" && i.paidOnTime === false ? "warn" : toneFor(i.displayStatus)}>{text}</Pill>;
 }
 
+/** "Late fee", plus the lease's cap for this invoice when there is one. */
+export function lateFeeLabel(i: InvoiceDTO) {
+  if (i.lateFeeCapPaise == null) return "Late fee";
+  return i.lateFeePaise >= i.lateFeeCapPaise ? `Late fee (capped at ${formatINR(i.lateFeeCapPaise)})` : `Late fee (max ${formatINR(i.lateFeeCapPaise)})`;
+}
+
 export function InvoiceBreakdown({ i }: { i: InvoiceDTO }) {
   const prorated = i.kind === "RENT" && i.billedDays < i.monthDays;
   return (
@@ -33,7 +39,7 @@ export function InvoiceBreakdown({ i }: { i: InvoiceDTO }) {
       {i.rentPaise > 0 && <Row k={prorated ? `Rent, ${i.billedDays} of ${i.monthDays} days` : "Monthly rent"} v={formatINR(i.rentPaise)} />}
       {i.maintenancePaise > 0 && <Row k="Maintenance" v={formatINR(i.maintenancePaise)} />}
       {i.depositPaise > 0 && <Row k="Security deposit (refundable)" v={formatINR(i.depositPaise)} />}
-      {i.lateFeePaise > 0 && <Row k="Late fee" v={<span className="font-semibold text-bad-fg">{formatINR(i.lateFeePaise)}</span>} />}
+      {i.lateFeePaise > 0 && <Row k={lateFeeLabel(i)} v={<span className="font-semibold text-bad-fg">{formatINR(i.lateFeePaise)}</span>} />}
       {i.creditPaise > 0 && <Row k="Repair credit" v={<span className="font-semibold text-accent-foreground">−{formatINR(i.creditPaise)}</span>} />}
       {i.paidPaise > 0 && <Row k="Paid so far" v={<span className="text-accent-foreground">−{formatINR(i.paidPaise)}</span>} />}
       {i.pendingPaise > 0 && <Row k="Waiting for owner to confirm" v={formatINR(i.pendingPaise)} />}

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { billingLabel, formatINR, type InvoiceDTO, type InvoiceListDTO, type LeaseDTO, type LeaseStatementDTO } from "@/contracts";
+import { billingLabel, formatINR, lateFeeCapText, type InvoiceDTO, type InvoiceListDTO, type LeaseDTO, type LeaseStatementDTO } from "@/contracts";
 import { Callout, Empty, Loading, Page, PageTitle, Panel, PanelTitle, Pill, Row, toneFor } from "@/components/common";
 import { fmtDate, fmtShort, InvoiceBreakdown, InvoicePill, OfflinePaymentForm, PayByUpiButton, PayOnlineButton, periodLabel, StatementTable } from "@/components/billing";
 import { ReceiptsPanel } from "@/components/trust";
@@ -91,7 +91,7 @@ function Payments() {
               </div>
               <InvoiceBreakdown i={current} />
               {current.displayStatus === "OVERDUE" && home.lateFeePerDayPaise > 0 && (
-                <div className="rounded-[10px] bg-white/10 px-3.5 py-3 text-[13px]">A late fee of {formatINR(home.lateFeePerDayPaise)} a day applies after {home.lateFeeGraceDays} days of grace, as agreed in your lease.</div>
+                <div className="rounded-[10px] bg-white/10 px-3.5 py-3 text-[13px]">A late fee of {formatINR(home.lateFeePerDayPaise)} a day applies after {home.lateFeeGraceDays} days of grace{lateFeeCapText(home) ? `, up to ${lateFeeCapText(home)} for this invoice` : ""}, as agreed in your lease.</div>
               )}
               <div className="flex flex-wrap items-center gap-2">
                 {current.upi && <PayByUpiButton invoice={current} />}

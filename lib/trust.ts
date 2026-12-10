@@ -7,7 +7,7 @@ import { useAuth } from "./auth";
 
 export function useMyReviews() {
   const { user } = useAuth();
-  return useQuery({ queryKey: ["reviews", "me"], queryFn: () => api<MyReviewsDTO>("/reviews/me"), enabled: !!user });
+  return useQuery({ queryKey: ["reviews", "me", user?.id], queryFn: () => api<MyReviewsDTO>("/reviews/me"), enabled: !!user });
 }
 export function useUserReviews(userId?: string) {
   return useQuery({ queryKey: ["reviews", "user", userId], queryFn: () => api<RatingSummaryDTO>(`/users/${userId}/reviews`), enabled: !!userId });
@@ -21,7 +21,7 @@ export function useUserTrust(userId?: string, enabled = true) {
 }
 export function useKyc() {
   const { user } = useAuth();
-  return useQuery({ queryKey: ["kyc"], queryFn: () => api<KycMeDTO>("/kyc/me"), enabled: !!user });
+  return useQuery({ queryKey: ["kyc", user?.id], queryFn: () => api<KycMeDTO>("/kyc/me"), enabled: !!user });
 }
 export function useReceipts(leaseId?: string, fy?: number) {
   return useQuery({ queryKey: ["receipts", leaseId, fy], queryFn: () => api<ReceiptListDTO>(`/receipts?${new URLSearchParams({ ...(leaseId ? { leaseId } : {}), ...(fy ? { fy: String(fy) } : {}) })}`), enabled: !!leaseId });

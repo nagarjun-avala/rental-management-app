@@ -16,6 +16,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 
+const RATING_STEPS = [["any", "Any"], ["3", "3★+"], ["4", "4★+"], ["4.5", "4.5★+"]] as const;
+const PILL = "h-9 min-w-12 rounded-full bg-card px-3.5 text-[13.5px] font-medium shadow-none data-[state=on]:font-semibold hover:bg-muted hover:text-foreground data-[state=on]:border-primary data-[state=on]:bg-accent data-[state=on]:text-accent-foreground";
+
 const FURNISH_LABEL: Record<string, string> = { FULLY_FURNISHED: "Furnished", SEMI_FURNISHED: "Semi-furnished", UNFURNISHED: "Unfurnished" };
 
 /** Filter panel from the "Find a home" design. Prices typed in rupees, sent as paise. */
@@ -26,6 +29,7 @@ export function Filters({ params }: { params: Record<string, string> }) {
   const [kind, setKind] = useState<"RENT" | "SALE">(params.kind === "SALE" ? "SALE" : "RENT");
   const [beds, setBeds] = useState(params.minBedrooms ?? "");
   const [minRating, setMinRating] = useState(params.minHomeRating ?? "");
+  const [minOwnerRating, setMinOwnerRating] = useState(params.minOwnerRating ?? "");
   const [more, setMore] = useState(Boolean(params.propertyTypes || params.preferredTenants || params.petsAllowed || params.availableBy || params.q));
   const [saved, setSaved] = useState(false);
   const types = new Set((params.propertyTypes ?? "").split(",").filter(Boolean));
@@ -50,6 +54,10 @@ export function Filters({ params }: { params: Record<string, string> }) {
       q.set("minHomeRating", minRating);
       if (fd.get("includeUnrated")) q.set("includeUnrated", "true");
     }
+    if (minOwnerRating) {
+      q.set("minOwnerRating", minOwnerRating);
+      if (fd.get("includeUnratedOwners")) q.set("includeUnratedOwners", "true");
+    }
     const pt = fd.getAll("propertyTypes").join(",");
     if (pt) q.set("propertyTypes", pt);
     const fu = fd.getAll("furnishing").join(",");
@@ -64,7 +72,7 @@ export function Filters({ params }: { params: Record<string, string> }) {
       const filters: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(params)) {
         if (k === "page") continue;
-        filters[k] =  ["minPrice", "maxPrice", "minBedrooms", "qualifyScore", "minHomeRating"].includes(k) ? Number(v) : k === "petsAllowed" || k === "includeUnrated" ? v === "true" : ["propertyTypes", "furnishing"].includes(k) ? v.split(",") : v;
+        filters[k] =  ["minPrice", "maxPrice", "minBedrooms", "qualifyScore", "minHomeRating", "minOwnerRating"].includes(k) ? Number(v) : ["petsAllowed", "includeUnrated", "includeUnratedOwners"].includes(k) ? v === "true" : ["propertyTypes", "furnishing"].includes(k) ? v.split(",") : v;
       }
       const name = [params.city, params.q, params.minBedrooms && `${params.minBedrooms}+ BHK`, params.kind === "SALE" ? "buy" : "rent"].filter(Boolean).join(" · ") || "My search";
       return api("/saved-searches", { method: "POST", json: { name, filters } });
@@ -102,18 +110,29 @@ export function Filters({ params }: { params: Record<string, string> }) {
       <div>
         <div className="mb-1.5 text-[13px] font-semibold text-foreground/85">Home rating</div>
         <ToggleGroup type="single" value={minRating || "any"} onValueChange={(v) => setMinRating(v === "any" ? "" : v)} spacing={2} aria-label="Minimum home rating from past tenants" className="flex-wrap">
-          {[["any", "Any"], ["3", "3★+"], ["4", "4★+"], ["4.5", "4.5★+"]].map(([v, t]) => (
+          {RATING_STEPS.map(([v, t]) => (
             <ToggleGroupItem
               key={v}
               value={v}
               variant="outline"
-              className="h-9 min-w-12 rounded-full bg-card px-3.5 text-[13.5px] font-medium shadow-none data-[state=on]:font-semibold hover:bg-muted hover:text-foreground data-[state=on]:border-primary data-[state=on]:bg-accent data-[state=on]:text-accent-foreground"
+              className={PILL}
             >
               {t}
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
         {minRating && <Check name="includeUnrated" defaultChecked={params.includeUnrated === "true"} className="mt-2">Include new homes with no reviews</Check>}
+      </div>
+      <div>
+        <div className="mb-1.5 text-[13px] font-semibold text-foreground/85">Owner rating</div>
+        <ToggleGroup type="single" value={minOwnerRating || "any"} onValueChange={(v) => setMinOwnerRating(v === "any" ? "" : v)} spacing={2} aria-label="Minimum owner rating from past tenants" className="flex-wrap">
+          {RATING_STEPS.map(([v, t]) => (
+            <ToggleGroupItem key={v} value={v} variant="outline" className={PILL}>
+              {t}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+        {minOwnerRating && <Check name="includeUnratedOwners" defaultChecked={params.includeUnratedOwners === "true"} className="mt-2">Include owners with no reviews yet</Check>}
       </div>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1.5 text-[13px] font-semibold text-foreground/85">Furnishing</legend>

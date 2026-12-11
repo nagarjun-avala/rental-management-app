@@ -6,6 +6,7 @@ import { ThemeToggle } from "@/components/theme";
 import { ArrowRightIcon, CheckIcon, SparklesIcon } from "lucide-react";
 import { Bar, ButtonLink, Eyebrow, Gauge, Logo, Pill, Row } from "@/components/common";
 import { QuickSearch } from "@/components/QuickSearch";
+import { LegalLinks } from "@/components/Shell";
 import { OWNER_APP_URL } from "@/lib/links";
 import { serverGet } from "@/lib/server-api";
 import { HTS_MODEL } from "@/contracts";
@@ -18,20 +19,20 @@ const ILLUSTRATION = [96, 88, 74, 91];
 
 const FOR_TENANTS = [
   { k: "Find a home to rent or buy", v: "Filters show the owner's minimum score next to yours, so you know before you apply." },
-  { k: "Pay rent in one tap", v: "UPI, card or autopay, with receipts you can use as HRA proof." },
+  { k: "Pay rent by UPI, straight to your owner", v: "Pay from your own UPI app, record it with the reference, and get a receipt you can use as HRA proof once your owner confirms." },
   { k: "Raise a ticket, or fix it yourself", v: "Pay for a small repair, upload the bill, and the approved amount comes off your next rent." },
   { k: "Build a score you can carry", v: "On-time rent and careful tenancies raise your score for every future home." },
 ];
 const FOR_OWNERS = [
   { k: "List properties in minutes", v: "Set rent, deposit, house rules and a minimum tenant score for each home." },
-  { k: "Collect rent automatically", v: "Invoices, reminders, late fees and receipts are created for you." },
+  { k: "Track rent automatically", v: "Invoices, reminders, late fees and receipts are created for you. Tenants pay your UPI ID directly and you confirm each payment." },
   { k: "Run maintenance in one queue", v: "Assign vendors, track response times and approve tenant-paid repairs." },
-  { k: "See who you are renting to", v: "Every applicant arrives with a score and a category breakdown." },
+  { k: "See who you are renting to", v: "Applicants can share their HomeTrust score and category breakdown with you, by consent." },
 ];
 
 const STEPS = [
   ["Find", "Search verified homes and see the owner's minimum score before you visit."],
-  ["Rent", "Accept your lease online and pay rent by UPI, card or net banking."],
+  ["Rent", "Accept your lease online and pay rent by UPI straight to your owner, with a receipt for every confirmed payment."],
   ["Grow", "Every on-time payment and fair repair builds a score you keep for every future home."],
 ];
 
@@ -165,7 +166,7 @@ export default function Landing() {
             <div className="text-[11.5px] font-semibold uppercase tracking-[.06em] text-[#a3a8c9]">For owners</div>
             <h2 className="mb-4 mt-2 font-display text-[38px] font-bold leading-tight tracking-[-.025em]">Rent lands in your bank. Repairs, leases and tenants in one place.</h2>
             <ul className="my-4 flex flex-col">
-              {["Razorpay UPI, cards and net banking, paid straight to you", "Applicants ranked by HomeTrust, with consent", "Tenant repair bills credited only after you approve"].map((x) => (
+              {["Tenants pay your UPI ID directly: HomeLedger never holds your rent", "Applicants ranked by HomeTrust, with consent", "Tenant repair bills credited only after you approve"].map((x) => (
                 <li key={x} className="flex items-center gap-2.5 py-2"><CheckIcon className="size-4 text-teal" /> {x}</li>
               ))}
             </ul>
@@ -185,7 +186,7 @@ export default function Landing() {
       <footer className="border-t bg-card">
         <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-6 px-4 py-9 text-[13px] text-muted-foreground sm:px-8">
           <Logo />
-          <span>HomeLedger · Terms · Privacy · How the score works</span>
+          <LegalLinks />
         </div>
       </footer>
     </div>

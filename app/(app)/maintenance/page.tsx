@@ -14,7 +14,7 @@ import {
   type TicketDTO,
   type TicketUrgency,
 } from "@/contracts";
-import { Callout, Empty, ErrorText, Field, Loading, Page, PageTitle, Panel, PanelTitle, Stat } from "@/components/common";
+import { Callout, Empty, ErrorText, Field, Loading, Page, PageTitle, Panel, PanelTitle, Stat, PageLoading } from "@/components/common";
 import { FormSelect } from "@/components/form-select";
 import { DisputeLink, DisputeStatusPill, EscalateButton, ExpenseStatusPill, isOpenTicket, SlaLine, TicketStatusPill, UrgencyPill } from "@/components/maintenance";
 import { fmtDate } from "@/components/billing";
@@ -211,7 +211,7 @@ function Maintenance() {
   const expenses = useExpenses();
   const credit = useCredit(home?.id);
   const disputes = useDisputes();
-  if (leases.isLoading) return <Loading />;
+  if (leases.isLoading) return <PageLoading />;
   const all = tickets.data?.items ?? [];
   const open = all.filter(isOpenTicket);
   const c = credit.data;

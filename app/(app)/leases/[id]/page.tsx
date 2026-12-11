@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { LeaseDTO } from "@/contracts";
 import { LeaseDetails, NoticeForm } from "@/components/LeaseDetails";
 import { LeaseMaintenance } from "@/components/LeaseMaintenance";
-import { Panel, ErrorText, Loading, Page } from "@/components/common";
+import { Panel, ErrorText, Page, PageLoading } from "@/components/common";
 import { AgreementButton, ReceiptsPanel } from "@/components/trust";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
@@ -21,7 +21,7 @@ function LeasePage({ id }: { id: string }) {
     },
   });
 
-  if (q.isLoading) return <Loading />;
+  if (q.isLoading) return <PageLoading />;
   if (q.error) return <Page><ErrorText error={q.error} /></Page>;
   const l = q.data!;
 

@@ -9,7 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ListSkeleton, RowsSkeleton } from "@/components/loading";
+import { ListSkeleton, PageSkeleton, RowsSkeleton } from "@/components/loading";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 
@@ -166,6 +166,13 @@ export const Loading = ({ items = 3 }: { items?: number }) => (
     <Skeleton className="h-7 w-1/3 max-w-72" />
     <ListSkeleton items={items} />
   </div>
+);
+
+/** A whole screen loading: page header, stat cards and a list, with the page's padding. */
+export const PageLoading = () => (
+  <Page>
+    <PageSkeleton />
+  </Page>
 );
 
 /** A few list rows inside a panel while its data loads. */

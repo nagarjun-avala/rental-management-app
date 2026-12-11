@@ -4,7 +4,7 @@ import { use, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeftIcon } from "lucide-react";
 import { maintenanceLabel, type TicketDTO } from "@/contracts";
-import { Callout, ErrorText, Loading, Page, PageTitle, Panel, PanelTitle, Row } from "@/components/common";
+import { Callout, ErrorText, Page, PageTitle, Panel, PanelTitle, Row, PageLoading } from "@/components/common";
 import { CommentBox, EscalateButton, SlaLine, TicketPhotos, TicketStatusPill, TicketSteps, TicketThread, UrgencyPill, isOpenTicket } from "@/components/maintenance";
 import { Button } from "@/components/ui/button";
 import { RatingPrompts } from "@/components/trust";
@@ -27,7 +27,7 @@ function TicketView({ id }: { id: string }) {
       setReason("");
     },
   });
-  if (q.isLoading) return <Loading />;
+  if (q.isLoading) return <PageLoading />;
   if (q.error || !q.data) return <Page><ErrorText error={q.error} /></Page>;
   const t = q.data;
   const closed = t.status === "CONFIRMED" || t.status === "CANCELLED";

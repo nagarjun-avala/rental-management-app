@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { formatINR, label, type LeaseDTO } from "@/contracts";
-import { Empty, Loading, Page, PageTitle, Panel, Pill, toneFor } from "@/components/common";
+import { Empty, Page, PageTitle, Panel, Pill, toneFor, PageLoading } from "@/components/common";
 import { api } from "@/lib/api";
 import { RequireAuth } from "@/lib/auth";
 
@@ -17,7 +17,7 @@ function Leases() {
   useEffect(() => {
     if (current) router.replace(`/leases/${current.id}`);
   }, [current, router]);
-  if (q.isLoading || current) return <Loading />;
+  if (q.isLoading || current) return <PageLoading />;
   return (
     <Page narrow>
       <PageTitle eyebrow="Lease" title="Your leases" sub="Leases your owners send you show here. Accept one to start paying rent through HomeLedger." />

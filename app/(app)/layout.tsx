@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { ShellFooter, ShellGrid, SidebarFallback, TopbarFallback } from "@/components/Shell";
 import { TenantSidebar, TenantTopbar } from "@/components/TenantShell";
+import { ConsentGate } from "@/components/ConsentGate";
 
 // cacheComponents is on: the sidebar and top bar read the URL (usePathname) and pages like
 // /listings/[id] read params and fetch at request time, so each sits in its own <Suspense> boundary.
@@ -20,6 +21,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </main>
         <ShellFooter />
       </div>
+      <ConsentGate />
     </ShellGrid>
   );
 }

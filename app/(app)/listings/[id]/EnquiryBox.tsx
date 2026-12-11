@@ -106,9 +106,17 @@ export function EnquiryBox({ listingId, kind, minScore = null }: { listingId: st
           <Field label="Preferred move-in (optional)">
             <Input name="moveInDate" type="date" />
           </Field>
-          <Check name="shareScore" defaultChecked={!!minScore} className="items-start text-[13.5px] text-inherit">
-            <span>Share my HomeTrust score{score ? ` (${score.score})` : ""} and its breakdown with this owner. You can stop sharing any time from your dashboard.</span>
-          </Check>
+          {/* Consent to share: always starts unticked, even when the owner asks for a minimum score (a pre-ticked box isn't consent). */}
+          <div className="flex flex-col gap-1">
+            <Check name="shareScore" className="items-start text-[13.5px] text-inherit">
+              <span>Share my HomeTrust score{score ? ` (${score.score})` : ""} and its breakdown with this owner for this enquiry.</span>
+            </Check>
+            <p className="pl-7 text-[12.5px] opacity-80">
+              {minScore ? "Optional, though this owner asks for a minimum score. " : "Optional. "}
+              If you tick it, the owner sees your current score, your score in each category and a summary of your rental history while this enquiry is open, not the events behind it, your documents or your income. They keep the score you had today even if you stop sharing. Stop any time from your dashboard.{" "}
+              <Link href="/privacy#hometrust" className="underline">How sharing works</Link>
+            </p>
+          </div>
           {below && (
             <fieldset className="flex flex-col gap-2 rounded-xl bg-white/10 p-3">
               <legend className="mb-1 text-[13px] font-semibold">Below the minimum? Offer something instead (optional)</legend>

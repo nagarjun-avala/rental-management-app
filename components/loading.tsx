@@ -324,3 +324,8 @@ export function AmountSkeleton() {
     </div>
   );
 }
+
+/** Stands in for a stat card's number while it loads. */
+export function StatValueSkeleton() {
+  return <Skeleton className="inline-block h-[1em] w-24 max-w-full rounded-lg align-[-0.1em]" />;
+}

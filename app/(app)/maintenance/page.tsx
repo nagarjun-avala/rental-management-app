@@ -15,6 +15,7 @@ import {
   type TicketUrgency,
 } from "@/contracts";
 import { Callout, Empty, ErrorText, Field, Loading, Page, PageTitle, Panel, PanelTitle, Stat, PageLoading } from "@/components/common";
+import { StatValueSkeleton } from "@/components/loading";
 import { FormSelect } from "@/components/form-select";
 import { DisputeLink, DisputeStatusPill, EscalateButton, ExpenseStatusPill, isOpenTicket, SlaLine, TicketStatusPill, UrgencyPill } from "@/components/maintenance";
 import { fmtDate } from "@/components/billing";
@@ -223,9 +224,9 @@ function Maintenance() {
       ) : (
         <>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-5">
-            <Stat icon={<WrenchIcon />} label="Open tickets" value={tickets.data ? open.length : "–"} sub={open.some((t) => t.ackBreached || t.resolveBreached) ? "Some are past the owner's response time" : "With your owner"} tone={open.some((t) => t.ackBreached) ? "bad" : undefined} />
-            <Stat icon={<ReceiptIcon />} label="Repair credit left" value={c ? formatINR(c.remainingPaise) : "–"} sub={c?.pendingClaimsPaise ? `${formatINR(c.pendingClaimsPaise)} waiting for approval` : "Approved, not yet used"} />
-            <Stat tone="hl" label="Next rent reduced by" value={c ? formatINR(c.nextInvoiceCreditPaise) : "–"} sub={c ? `Up to ${formatINR(c.capPaise)} (${pct(c.capBps)}) per invoice` : ""} />
+            <Stat icon={<WrenchIcon />} label="Open tickets" value={tickets.data ? open.length : tickets.isLoading ? <StatValueSkeleton /> : "–"} sub={open.some((t) => t.ackBreached || t.resolveBreached) ? "Some are past the owner's response time" : "With your owner"} tone={open.some((t) => t.ackBreached) ? "bad" : undefined} />
+            <Stat icon={<ReceiptIcon />} label="Repair credit left" value={c ? formatINR(c.remainingPaise) : credit.isLoading ? <StatValueSkeleton /> : "–"} sub={c?.pendingClaimsPaise ? `${formatINR(c.pendingClaimsPaise)} waiting for approval` : "Approved, not yet used"} />
+            <Stat tone="hl" label="Next rent reduced by" value={c ? formatINR(c.nextInvoiceCreditPaise) : credit.isLoading ? <StatValueSkeleton /> : "–"} sub={c ? `Up to ${formatINR(c.capPaise)} (${pct(c.capBps)}) per invoice` : ""} />
           </div>
           <div className="flex flex-wrap items-stretch gap-6">
             <RaiseTicket lease={home} />

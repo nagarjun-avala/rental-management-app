@@ -7,7 +7,7 @@ import { ListingCard } from "@/components/ListingCard";
 import { ScoreSummary } from "@/components/ScoreBits";
 import { RatingPrompts } from "@/components/trust";
 import { ButtonLink, Callout, Panel, PanelTitle, Empty, LoadingRows, Page, PageTitle, Pill, Stat, toneFor } from "@/components/common";
-import { AmountSkeleton, LinesSkeleton } from "@/components/loading";
+import { AmountSkeleton, LinesSkeleton, StatValueSkeleton } from "@/components/loading";
 import { Button } from "@/components/ui/button";
 import { QuickSearch } from "@/components/QuickSearch";
 import { api } from "@/lib/api";
@@ -150,8 +150,8 @@ function Dashboard() {
 
       {home && (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-5">
-          <Stat icon={<CheckIcon />} label="Paid on time" value={history.data ? `${onTime} of ${paidRent.length}` : "–"} sub="Rent invoices on this lease" />
-          <Stat icon={<WrenchIcon />} label="Repair credits" value={history.data ? formatINR(credits) : "–"} sub="Taken off your rent" />
+          <Stat icon={<CheckIcon />} label="Paid on time" value={history.data ? `${onTime} of ${paidRent.length}` : history.isLoading ? <StatValueSkeleton /> : "–"} sub="Rent invoices on this lease" />
+          <Stat icon={<WrenchIcon />} label="Repair credits" value={history.data ? formatINR(credits) : history.isLoading ? <StatValueSkeleton /> : "–"} sub="Taken off your rent" />
           <Stat icon={<ShieldCheckIcon />} label="Deposit held" value={formatINR(home.depositPaise)} sub="Refundable on move-out" />
         </div>
       )}

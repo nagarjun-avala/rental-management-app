@@ -6,7 +6,8 @@ import { formatINR, label, type EnquiryDTO, type InvoiceListDTO, type LeaseDTO, 
 import { ListingCard } from "@/components/ListingCard";
 import { ScoreSummary } from "@/components/ScoreBits";
 import { RatingPrompts } from "@/components/trust";
-import { ButtonLink, Callout, Panel, PanelTitle, Empty, Page, PageTitle, Pill, Stat, toneFor } from "@/components/common";
+import { ButtonLink, Callout, Panel, PanelTitle, Empty, LoadingRows, Page, PageTitle, Pill, Stat, toneFor } from "@/components/common";
+import { AmountSkeleton, LinesSkeleton } from "@/components/loading";
 import { Button } from "@/components/ui/button";
 import { QuickSearch } from "@/components/QuickSearch";
 import { api } from "@/lib/api";
@@ -59,7 +60,7 @@ function RentCard({ home, loading }: { home?: LeaseDTO; loading: boolean }) {
         {next && <InvoicePill i={next} />}
       </div>
       {!home ? (
-        <Empty>{loading ? "Loading…" : "Your rent shows here once you accept a lease."}</Empty>
+        loading ? <AmountSkeleton /> : <Empty>Your rent shows here once you accept a lease.</Empty>
       ) : next ? (
         <>
           <div className="tabular font-display text-[52px] font-bold leading-none tracking-[-.03em]">{formatINR(owed)}</div>
@@ -73,7 +74,7 @@ function RentCard({ home, loading }: { home?: LeaseDTO; loading: boolean }) {
       ) : (
         <>
           <div className="tabular font-display text-[52px] font-bold leading-none tracking-[-.03em]">{formatINR(0)}</div>
-          <div className="text-muted-foreground">{invoices.isLoading ? "Loading…" : `All paid. ${formatINR(home.rentPaise + home.maintenancePaise)} a month, due on day ${home.rentDueDay}; the next invoice arrives a week before.`}</div>
+          {invoices.isLoading ? <LinesSkeleton lines={2} /> : <div className="text-muted-foreground">{`All paid. ${formatINR(home.rentPaise + home.maintenancePaise)} a month, due on day ${home.rentDueDay}; the next invoice arrives a week before.`}</div>}
           <div><ButtonLink href="/payments" variant="outline">Payment history</ButtonLink></div>
         </>
       )}
@@ -168,7 +169,7 @@ function Dashboard() {
               ))}
             </div>
           ) : (
-            <Empty>{tickets.isLoading ? "Loading…" : home ? "No tickets. Raise one when something needs fixing." : "Tickets open once you have a lease."}</Empty>
+            tickets.isLoading ? <LoadingRows /> : <Empty>{home ? "No tickets. Raise one when something needs fixing." : "Tickets open once you have a lease."}</Empty>
           )}
           {home && <Callout tone="muted">Paid for a repair yourself? Upload the bill. Once your owner approves it, the amount comes off your next rent, up to {credit.data ? pct(credit.data.capBps) : "30%"} of a month&apos;s rent per invoice; the rest carries forward.</Callout>}
         </Panel>
@@ -178,7 +179,7 @@ function Dashboard() {
           {statement.data?.lines.length ? (
             <StatementTable s={statement.data} limit={6} />
           ) : (
-            <Empty>{home ? (statement.isLoading ? "Loading…" : "Nothing billed yet.") : "Your rent history appears here once you have a lease."}</Empty>
+            home && statement.isLoading ? <LoadingRows rows={4} /> : <Empty>{home ? "Nothing billed yet." : "Your rent history appears here once you have a lease."}</Empty>
           )}
         </Panel>
       </div>
@@ -202,7 +203,7 @@ function Dashboard() {
               ))}
             </div>
           ) : (
-            <Empty>{enquiries.isLoading ? "Loading…" : "You haven't contacted any owners yet."}</Empty>
+            enquiries.isLoading ? <LoadingRows /> : <Empty>You haven&apos;t contacted any owners yet.</Empty>
           )}
         </Panel>
         <Panel className="flex-[1_1_520px]">
@@ -217,7 +218,7 @@ function Dashboard() {
               ))}
             </ul>
           ) : (
-            <Empty>{saved.isLoading ? "Loading…" : "Save a search from the Find a home page to come back to it."}</Empty>
+            saved.isLoading ? <LoadingRows /> : <Empty>Save a search from the Find a home page to come back to it.</Empty>
           )}
           {all.filter((l) => !["PENDING_TENANT"].includes(l.status)).length > 0 && (
             <div className="border-t pt-3">

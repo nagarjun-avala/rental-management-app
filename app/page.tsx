@@ -10,6 +10,7 @@ import { LegalLinks } from "@/components/Shell";
 import { OWNER_APP_URL } from "@/lib/links";
 import { serverGet } from "@/lib/server-api";
 import { HTS_MODEL } from "@/contracts";
+import { ListingGridSkeleton } from "@/components/loading";
 
 // Weights come from the live model (contracts/scores.ts); the bar values in the hero card are an illustration.
 const cats = (role: "TENANT" | "OWNER") => HTS_MODEL.roles[role].map((c) => ({ name: c.label, weight: `${Math.round(c.weight * 100)}%` }));
@@ -98,7 +99,7 @@ export default function Landing() {
 
       <div className="mx-auto flex max-w-[1320px] flex-col gap-20 px-4 pb-20 pt-[120px] sm:px-8">
         {/* Fetched per request: under cacheComponents it streams in behind <Suspense>. */}
-        <Suspense fallback={null}>
+        <Suspense fallback={<ListingGridSkeleton count={3} min={300} />}>
           <LatestListings />
         </Suspense>
 

@@ -2,7 +2,8 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ScoreAppealDTO, ScoreEventDTO, ScoreHistoryDTO } from "@/contracts";
-import { Empty, ErrorText, Gauge, Page, PageTitle, Panel, Pill } from "@/components/common";
+import { Empty, ErrorText, Gauge, LoadingRows, Page, PageTitle, Panel, Pill } from "@/components/common";
+import { Skeleton } from "@/components/ui/skeleton";
 import { BandPill, scoreSubline } from "@/components/ScoreBits";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -147,7 +148,7 @@ function Score() {
         </Panel>
         <Panel className="flex-[1_1_560px] gap-3.5">
           <h2 className="font-display text-[16.5px] font-bold tracking-[-.02em]">Score over 12 months</h2>
-          {history.data ? <History h={history.data} /> : <Empty>Loading…</Empty>}
+          {history.data ? <History h={history.data} /> : history.isError ? <Empty>Your score history couldn&apos;t load right now.</Empty> : <Skeleton className="h-48 w-full rounded-xl" />}
         </Panel>
       </div>
       <Panel className="gap-[18px]">
@@ -168,7 +169,7 @@ function Score() {
         <Panel className="flex-[1_1_480px] gap-1">
           <h2 className="mb-1 font-display text-[16.5px] font-bold tracking-[-.02em]">Recent events</h2>
           <div className="mb-2 text-[13px] text-muted-foreground">Each number is what that event adds to or takes off your score today. Older events count less: their weight halves every 12 months.</div>
-          {events.data?.items.length ? events.data.items.map((e) => <EventRow key={e.id} e={e} />) : <Empty>{events.isLoading ? "Loading…" : "No events yet. Your first rent payment will show here."}</Empty>}
+          {events.data?.items.length ? events.data.items.map((e) => <EventRow key={e.id} e={e} />) : events.isLoading ? <LoadingRows /> : <Empty>No events yet. Your first rent payment will show here.</Empty>}
         </Panel>
         <div className="flex min-w-0 flex-[1_1_400px] flex-col gap-6">
           <Panel className="gap-2.5">

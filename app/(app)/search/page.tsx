@@ -6,6 +6,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { serverGet } from "@/lib/server-api";
 import { Filters } from "./Filters";
 import { SortSelect } from "./SortSelect";
+import { CardSkeleton, FormSkeleton, ListingGridSkeleton } from "@/components/loading";
 
 export const metadata = { title: "Find a home" };
 
@@ -20,8 +21,15 @@ export default function SearchPage({ searchParams }: { searchParams: SearchParam
       fallback={
         <Page>
           <PageTitle eyebrow="Find a home" title="Homes for rent" sub="Finding homes…" />
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-5">
-            {[0, 1, 2].map((i) => <div key={i} className="h-[340px] animate-pulse rounded-2xl bg-card shadow-card" />)}
+          <div className="flex flex-wrap items-start gap-6">
+            <aside className="min-w-0 flex-[0_1_280px]">
+              <CardSkeleton className="rounded-2xl shadow-card">
+                <FormSkeleton fields={4} className="mt-5" />
+              </CardSkeleton>
+            </aside>
+            <section className="min-w-0 flex-[1_1_600px]">
+              <ListingGridSkeleton count={6} />
+            </section>
           </div>
         </Page>
       }

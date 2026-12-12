@@ -3,6 +3,8 @@ import type { ScoreDTO } from "@/contracts";
 import { Bar, Empty, Gauge } from "@/components/common";
 import { cn } from "@/lib/utils";
 import { useMyScore } from "@/lib/scores";
+import { LinesSkeleton } from "@/components/loading";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const bandTone: Record<string, string> = {
   Excellent: "bg-good-bg text-good-fg",
@@ -26,7 +28,7 @@ export function scoreSubline(s: ScoreDTO) {
 /** Gauge + category bars block used on the tenant dashboard. */
 export function ScoreSummary() {
   const q = useMyScore();
-  if (!q.data) return <Empty>{q.isError ? "Your score couldn't load right now." : "Loading your score…"}</Empty>;
+  if (!q.data) return q.isError ? <Empty>Your score couldn&apos;t load right now.</Empty> : <div className="flex flex-col items-center gap-4 py-2"><Skeleton className="h-28 w-56 rounded-t-full" /><LinesSkeleton lines={3} className="w-full" /></div>;
   const s = q.data;
   return (
     <div className="flex flex-wrap items-center gap-7">

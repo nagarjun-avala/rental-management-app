@@ -8,6 +8,7 @@ import { fmtDate } from "@/components/billing";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { pct, useCredit, useDeposit } from "@/lib/maintenance";
+import { LinesSkeleton } from "@/components/loading";
 
 export function CreditPanel({ lease }: { lease: LeaseDTO }) {
   const q = useCredit(lease.id);
@@ -15,7 +16,7 @@ export function CreditPanel({ lease }: { lease: LeaseDTO }) {
   return (
     <Panel className="gap-1">
       <PanelTitle sub="Approved repairs you paid for come off your rent">Repair credit</PanelTitle>
-      {!c ? <div className="text-sm text-muted-foreground">Loading…</div> : (
+      {!c ? <LinesSkeleton lines={3} /> : (
         <>
           <Row k="Left to use" v={<b>{formatINR(c.remainingPaise)}</b>} />
           <Row k="Next rent reduced by" v={formatINR(c.nextInvoiceCreditPaise)} />

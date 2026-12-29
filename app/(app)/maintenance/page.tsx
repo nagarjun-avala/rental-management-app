@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ChevronRightIcon, ReceiptIcon, ShieldCheckIcon, WrenchIcon } from "lucide-react";
 import {
   formatINR,
@@ -24,6 +24,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
+import { useLeases } from "@/lib/leases";
 import { api } from "@/lib/api";
 import { RequireAuth } from "@/lib/auth";
 import { IMAGE_TYPES, pct, putFile, toPaise, useCredit, useDisputes, useExpenses, useTickets } from "@/lib/maintenance";
@@ -206,7 +207,7 @@ function ExpenseList({ items }: { items: ExpenseDTO[] }) {
 }
 
 function Maintenance() {
-  const leases = useQuery({ queryKey: ["leases"], queryFn: () => api<{ items: LeaseDTO[] }>("/leases") });
+  const leases = useLeases();
   const home = leases.data?.items.find((l) => l.status === "ACTIVE" || l.status === "NOTICE");
   const tickets = useTickets();
   const expenses = useExpenses();

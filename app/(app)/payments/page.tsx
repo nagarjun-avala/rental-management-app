@@ -1,12 +1,13 @@
 "use client";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { billingLabel, formatINR, lateFeeCapText, type InvoiceDTO, type InvoiceListDTO, type LeaseDTO, type LeaseStatementDTO } from "@/contracts";
+import { billingLabel, formatINR, lateFeeCapText, type InvoiceDTO, type InvoiceListDTO, type LeaseStatementDTO, type UtilityChargeListDTO } from "@/contracts";
 import { Callout, Empty, Loading, Page, PageTitle, Panel, PanelTitle, Pill, Row, toneFor } from "@/components/common";
 import { fmtDate, fmtShort, InvoiceBreakdown, InvoicePill, OfflinePaymentForm, PayByUpiButton, PayOnlineButton, periodLabel, StatementTable } from "@/components/billing";
 import { ReceiptsPanel } from "@/components/trust";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useLeases } from "@/lib/leases";
 import { api } from "@/lib/api";
 import { RequireAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,7 @@ function YearPanel({ all, next }: { all: InvoiceDTO[]; next?: InvoiceDTO }) {
           <Row k={`Paid in ${year}`} v={formatINR(thisYear.reduce((s, i) => s + i.paidPaise, 0))} />
           <Row k="Late fees" v={formatINR(all.reduce((s, i) => s + i.lateFeePaise, 0))} />
           <Row k="Repair credits" v={formatINR(all.reduce((s, i) => s + i.creditPaise, 0))} />
+          {all.some((i) => i.utilitiesPaise > 0) && <Row k="Utility bills" v={formatINR(all.filter((i) => i.status !== "VOID").reduce((s, i) => s + i.utilitiesPaise, 0))} />}
           <Row k="Next due" v={next ? fmtDate(next.dueDate) : "—"} />
         </div>
       </div>
@@ -41,14 +43,18 @@ function YearPanel({ all, next }: { all: InvoiceDTO[]; next?: InvoiceDTO }) {
 }
 
 function Payments() {
-  const leases = useQuery({ queryKey: ["leases"], queryFn: () => api<{ items: LeaseDTO[] }>("/leases") });
+  const leases = useLeases();
   const home = leases.data?.items.find((l) => l.status === "ACTIVE" || l.status === "NOTICE") ?? leases.data?.items.find((l) => l.status === "ENDED");
   const invoices = useQuery({
-    queryKey: ["invoices", home?.id],
-    queryFn: () => api<InvoiceListDTO>(`/invoices?leaseId=${home!.id}&pageSize=100`),
+    // All of the tenant's invoices: a renewal and the lease before it can both have something to pay.
+    queryKey: ["invoices", "mine"],
+    queryFn: () => api<InvoiceListDTO>("/invoices?pageSize=100"),
     enabled: !!home,
   });
   const statement = useQuery({ queryKey: ["statement", home?.id], queryFn: () => api<LeaseStatementDTO>(`/leases/${home!.id}/statement`), enabled: !!home });
+  // Utility bills the owner added for the next rent invoice (not on an invoice yet).
+  const bills = useQuery({ queryKey: ["utility-charges", home?.id], queryFn: () => api<UtilityChargeListDTO>(`/utility-charges?leaseId=${home!.id}`), enabled: !!home && home.status !== "ENDED" });
+  const waiting = (bills.data?.items ?? []).filter((b) => !b.invoiceId);
   const [pick, setPick] = useState<string | null>(null);
   const [offline, setOffline] = useState(false);
 
@@ -75,6 +81,11 @@ function Payments() {
         sub={`${home.property.title} · Owner ${home.owner.name} · Rent due on day ${home.rentDueDay} of each month`}
         action={open.length > 0 ? <Pill tone={open.some((i) => i.displayStatus === "OVERDUE") ? "bad" : "info"}>{formatINR(owed)} to pay</Pill> : <Pill tone="good">All paid</Pill>}
       />
+      {waiting.length > 0 && (
+        <Callout>
+          {home.owner.name} added {waiting.length === 1 ? "a bill" : `${waiting.length} bills`} to your next rent invoice: {waiting.map((b) => `${b.label} ${formatINR(b.amountPaise)}`).join("; ")}.
+        </Callout>
+      )}
       {invoices.isLoading ? (
         <Loading />
       ) : current ? (

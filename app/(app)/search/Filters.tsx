@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
@@ -179,6 +180,15 @@ export function Filters({ params }: { params: Record<string, string> }) {
         <Button variant="outline" disabled={save.isPending || saved} onClick={() => save.mutate()}>
           {saved ? "Search saved" : "Save this search"}
         </Button>
+      )}
+      {user && (
+        <p className="-mt-2 text-xs text-muted-foreground">
+          {saved ? (
+            <>Saved. We&apos;ll let you know when a new home matches. Manage alerts on your <Link href="/dashboard" className="underline">dashboard</Link>.</>
+          ) : (
+            "Get an alert when a new home matches these filters."
+          )}
+        </p>
       )}
       {save.error && <p className="text-xs text-bad-fg">{save.error.message}</p>}
     </form>

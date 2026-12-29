@@ -4,8 +4,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { LeaseDTO } from "@/contracts";
 import { LeaseDetails, NoticeForm } from "@/components/LeaseDetails";
 import { LeaseMaintenance } from "@/components/LeaseMaintenance";
-import { Panel, ErrorText, Page, PageLoading } from "@/components/common";
+import { ButtonLink, Callout, Panel, ErrorText, Page, PageLoading } from "@/components/common";
 import { AgreementButton, ReceiptsPanel } from "@/components/trust";
+import Link from "next/link";
+import { isUpcoming } from "@/lib/leases";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { RequireAuth } from "@/lib/auth";
@@ -18,6 +20,8 @@ function LeasePage({ id }: { id: string }) {
     onSuccess: (l) => {
       qc.setQueryData(["lease", id], l);
       qc.invalidateQueries({ queryKey: ["leases"] });
+      // The other half of a renewal changes too.
+      qc.invalidateQueries({ queryKey: ["lease"] });
     },
   });
 
@@ -29,6 +33,17 @@ function LeasePage({ id }: { id: string }) {
     <Page>
       <LeaseDetails lease={l} />
       <ErrorText error={act.error} />
+      {l.renewedFromId && (
+        <Callout tone="muted">
+          This renews <Link href={`/leases/${l.renewedFromId}`} className="font-semibold text-primary">your earlier lease</Link>.{l.depositCarried || l.status === "PENDING_TENANT" ? " A deposit you've already paid carries over, so only an increase is billed." : ""}
+        </Callout>
+      )}
+      {l.renewal && (
+        <Callout className="flex flex-wrap items-center justify-between gap-3">
+          <span>{l.renewal.status === "PENDING_TENANT" ? `${l.owner.name} has offered to renew this lease.` : "You've renewed. The new lease takes over after this one ends."}</span>
+          <ButtonLink href={`/leases/${l.renewal.id}`} variant="outline">{l.renewal.status === "PENDING_TENANT" ? "Review renewal" : "Open renewal"}</ButtonLink>
+        </Callout>
+      )}
       {l.status === "PENDING_TENANT" && (
         <Panel className="border-primary">
           <h2 className="font-display text-[16.5px] font-bold tracking-[-.02em]">{l.owner.name} is waiting for your answer</h2>
@@ -39,7 +54,7 @@ function LeasePage({ id }: { id: string }) {
           </div>
         </Panel>
       )}
-      {l.status === "ACTIVE" && (
+      {l.status === "ACTIVE" && !l.renewed && !isUpcoming(l) && (
         <Panel>
           <div>
             <h2 className="font-display text-[16.5px] font-bold tracking-[-.02em]">Moving out?</h2>

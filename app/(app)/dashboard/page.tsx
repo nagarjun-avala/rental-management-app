@@ -11,6 +11,7 @@ import { AmountSkeleton, LinesSkeleton, StatValueSkeleton } from "@/components/l
 import { Button } from "@/components/ui/button";
 import { QuickSearch } from "@/components/QuickSearch";
 import { api } from "@/lib/api";
+import { isUpcoming, useLeases } from "@/lib/leases";
 import { RequireAuth, useAuth } from "@/lib/auth";
 import { SlaLine, TicketStatusPill } from "@/components/maintenance";
 import { pct, useCredit, useTickets } from "@/lib/maintenance";
@@ -44,8 +45,8 @@ function ShareToggle({ e }: { e: EnquiryDTO }) {
 
 function RentCard({ home, loading }: { home?: LeaseDTO; loading: boolean }) {
   const invoices = useQuery({
-    queryKey: ["invoices", home?.id, "open"],
-    queryFn: () => api<InvoiceListDTO>(`/invoices?leaseId=${home!.id}&filter=OPEN`),
+    queryKey: ["invoices", "open"],
+    queryFn: () => api<InvoiceListDTO>("/invoices?filter=OPEN"),
     enabled: !!home,
   });
   const open = (invoices.data?.items ?? []).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
@@ -85,7 +86,7 @@ function RentCard({ home, loading }: { home?: LeaseDTO; loading: boolean }) {
 function Dashboard() {
   const { user } = useAuth();
   const qc = useQueryClient();
-  const leases = useQuery({ queryKey: ["leases"], queryFn: () => api<{ items: LeaseDTO[] }>("/leases") });
+  const leases = useLeases();
   const enquiries = useQuery({ queryKey: ["enquiries"], queryFn: () => api<{ items: EnquiryDTO[] }>("/enquiries/sent") });
   const saved = useQuery({ queryKey: ["saved"], queryFn: () => api<{ items: SavedSearchDTO[] }>("/saved-searches") });
   const latest = useQuery({ queryKey: ["latest"], queryFn: () => api<Paginated<ListingDTO>>("/listings?kind=RENT&pageSize=3") });
@@ -95,7 +96,7 @@ function Dashboard() {
   });
 
   const all = leases.data?.items ?? [];
-  const home = all.find((l) => l.status === "ACTIVE" || l.status === "NOTICE");
+  const home = all.find((l) => (l.status === "ACTIVE" || l.status === "NOTICE") && !isUpcoming(l)) ?? all.find((l) => l.status === "ACTIVE");
   const statement = useQuery({ queryKey: ["statement", home?.id], queryFn: () => api<LeaseStatementDTO>(`/leases/${home!.id}/statement`), enabled: !!home });
   const offers = all.filter((l) => l.status === "PENDING_TENANT");
   const history = useQuery({ queryKey: ["invoices", home?.id], queryFn: () => api<InvoiceListDTO>(`/invoices?leaseId=${home!.id}&pageSize=100`), enabled: !!home });
@@ -131,7 +132,7 @@ function Dashboard() {
 
       {offers.map((l) => (
         <Callout key={l.id} className="flex flex-wrap items-center justify-between gap-3 border border-primary text-[15px]">
-          <span><b>{l.owner.name}</b> sent you a lease for <b>{l.property.title}</b> at {formatINR(l.rentPaise)}/month.</span>
+          <span><b>{l.owner.name}</b> {l.renewedFromId ? "offered to renew your lease for" : "sent you a lease for"} <b>{l.property.title}</b> at {formatINR(l.rentPaise)}/month.</span>
           <ButtonLink href={`/leases/${l.id}`}>Review and accept</ButtonLink>
         </Callout>
       ))}

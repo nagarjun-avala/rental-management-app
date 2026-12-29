@@ -2,18 +2,17 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { formatINR, label, type LeaseDTO } from "@/contracts";
+import { formatINR, label } from "@/contracts";
 import { Empty, Page, PageTitle, Panel, Pill, toneFor, PageLoading } from "@/components/common";
-import { api } from "@/lib/api";
+import { isUpcoming, useLeases } from "@/lib/leases";
 import { RequireAuth } from "@/lib/auth";
 
 /** "Lease" in the sidebar: opens the current lease, or lists past and offered ones. */
 function Leases() {
   const router = useRouter();
-  const q = useQuery({ queryKey: ["leases"], queryFn: () => api<{ items: LeaseDTO[] }>("/leases") });
+  const q = useLeases();
   const all = q.data?.items ?? [];
-  const current = all.find((l) => l.status === "ACTIVE" || l.status === "NOTICE");
+  const current = all.find((l) => (l.status === "ACTIVE" || l.status === "NOTICE") && !isUpcoming(l));
   useEffect(() => {
     if (current) router.replace(`/leases/${current.id}`);
   }, [current, router]);

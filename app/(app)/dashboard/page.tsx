@@ -16,7 +16,7 @@ import { RequireAuth, useAuth } from "@/lib/auth";
 import { SlaLine, TicketStatusPill } from "@/components/maintenance";
 import { pct, useCredit, useTickets } from "@/lib/maintenance";
 import { fmtDate, InvoiceBreakdown, InvoicePill, periodLabel, StatementTable } from "@/components/billing";
-import { ArrowRightIcon, CheckIcon, FileTextIcon, PlusIcon, ShieldCheckIcon, WalletIcon, WrenchIcon, XIcon } from "lucide-react";
+import { ArrowRightIcon, BellIcon, BellOffIcon, CheckIcon, FileTextIcon, PlusIcon, ShieldCheckIcon, WalletIcon, WrenchIcon, XIcon } from "lucide-react";
 
 const fmtDay = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 // Time-based text is read on the client only: the server prerender can't know the visitor's clock,
@@ -92,6 +92,10 @@ function Dashboard() {
   const latest = useQuery({ queryKey: ["latest"], queryFn: () => api<Paginated<ListingDTO>>("/listings?kind=RENT&pageSize=3") });
   const del = useMutation({
     mutationFn: (id: string) => api(`/saved-searches/${id}`, { method: "DELETE" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["saved"] }),
+  });
+  const toggleAlerts = useMutation({
+    mutationFn: (s: SavedSearchDTO) => api<SavedSearchDTO>(`/saved-searches/${s.id}`, { method: "PATCH", json: { alerts: !s.alerts } }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["saved"] }),
   });
 
@@ -208,18 +212,30 @@ function Dashboard() {
           )}
         </Panel>
         <Panel className="flex-[1_1_520px]">
-          <PanelTitle sub="Run them again with one click">Saved searches</PanelTitle>
+          <PanelTitle sub="Run them again with one click. With the bell on, we tell you when a new home matches.">Saved searches</PanelTitle>
           {saved.data?.items.length ? (
             <ul className="flex flex-wrap gap-2">
               {saved.data.items.map((s) => (
                 <li key={s.id} className="flex items-center gap-2 rounded-full bg-muted py-1.5 pl-3.5 pr-2 text-sm">
                   <Link href={`/search?${toQuery(s.filters)}`} className="font-medium hover:text-accent-foreground">{s.name}</Link>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-pressed={s.alerts}
+                    aria-label={s.alerts ? `Turn off new home alerts for ${s.name}` : `Turn on new home alerts for ${s.name}`}
+                    title={s.alerts ? "Alerts on: we tell you when a new home matches" : "Alerts off"}
+                    className={s.alerts ? "rounded-full text-accent-foreground" : "rounded-full text-muted-foreground"}
+                    disabled={toggleAlerts.isPending && toggleAlerts.variables?.id === s.id}
+                    onClick={() => toggleAlerts.mutate(s)}
+                  >
+                    {s.alerts ? <BellIcon /> : <BellOffIcon />}
+                  </Button>
                   <Button variant="ghost" size="icon-xs" aria-label={`Delete ${s.name}`} className="rounded-full text-muted-foreground hover:bg-bad-bg hover:text-bad-fg" onClick={() => del.mutate(s.id)}><XIcon /></Button>
                 </li>
               ))}
             </ul>
           ) : (
-            saved.isLoading ? <LoadingRows /> : <Empty>Save a search from the Find a home page to come back to it.</Empty>
+            saved.isLoading ? <LoadingRows /> : <Empty>Save a search from the Find a home page to come back to it and get alerts when a new home matches.</Empty>
           )}
           {all.filter((l) => !["PENDING_TENANT"].includes(l.status)).length > 0 && (
             <div className="border-t pt-3">

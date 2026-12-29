@@ -39,6 +39,7 @@ export function InvoiceBreakdown({ i }: { i: InvoiceDTO }) {
       {i.rentPaise > 0 && <Row k={prorated ? `Rent, ${i.billedDays} of ${i.monthDays} days` : "Monthly rent"} v={formatINR(i.rentPaise)} />}
       {i.maintenancePaise > 0 && <Row k="Maintenance" v={formatINR(i.maintenancePaise)} />}
       {i.depositPaise > 0 && <Row k="Security deposit (refundable)" v={formatINR(i.depositPaise)} />}
+      {i.utilities.map((b) => <Row key={b.id} k={b.label} v={formatINR(b.amountPaise)} />)}
       {i.lateFeePaise > 0 && <Row k={lateFeeLabel(i)} v={<span className="font-semibold text-bad-fg">{formatINR(i.lateFeePaise)}</span>} />}
       {i.creditPaise > 0 && <Row k="Repair credit" v={<span className="font-semibold text-accent-foreground">−{formatINR(i.creditPaise)}</span>} />}
       {i.paidPaise > 0 && <Row k="Paid so far" v={<span className="text-accent-foreground">−{formatINR(i.paidPaise)}</span>} />}

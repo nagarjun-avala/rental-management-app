@@ -1,15 +1,17 @@
 "use client";
 import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
-import { BadgeCheckIcon, FileTextIcon, StarIcon, HomeIcon, SearchIcon, ShieldCheckIcon, WalletIcon, WrenchIcon } from "lucide-react";
+import { BadgeCheckIcon, FileTextIcon, MessageSquareIcon, StarIcon, HomeIcon, SearchIcon, ShieldCheckIcon, WalletIcon, WrenchIcon } from "lucide-react";
 import { ButtonLink } from "./common";
 import { useAuth } from "@/lib/auth";
 import { useMyScore } from "@/lib/scores";
+import { UnreadBadge } from "./messages";
 import { SideCard, Sidebar, Topbar, type NavItem } from "./Shell";
 
 const NAV: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: <HomeIcon /> },
   { href: "/search", label: "Find a home", icon: <SearchIcon />, match: ["/listings"] },
+  { href: "/messages", label: "Messages", icon: <MessageSquareIcon />, badge: <UnreadBadge /> },
   { href: "/maintenance", label: "Maintenance", icon: <WrenchIcon /> },
   { href: "/payments", label: "Payments", icon: <WalletIcon /> },
   { href: "/hometrust", label: "HomeTrust", icon: <ShieldCheckIcon /> },

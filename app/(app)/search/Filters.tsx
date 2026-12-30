@@ -46,6 +46,8 @@ export function Filters({ params }: { params: Record<string, string> }) {
       if (v) q.set(key, v);
     }
     if (params.sort) q.set("sort", params.sort);
+    // Keep the map view and its area when filters change.
+    for (const key of ["view", "north", "south", "east", "west"]) if (params[key]) q.set(key, params[key]);
     for (const key of ["minPrice", "maxPrice"]) {
       const v = Number(fd.get(key));
       if (v > 0) q.set(key, String(rupeesToPaise(v)));
@@ -72,10 +74,10 @@ export function Filters({ params }: { params: Record<string, string> }) {
     mutationFn: () => {
       const filters: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(params)) {
-        if (k === "page") continue;
-        filters[k] =  ["minPrice", "maxPrice", "minBedrooms", "qualifyScore", "minHomeRating", "minOwnerRating"].includes(k) ? Number(v) : ["petsAllowed", "includeUnrated", "includeUnratedOwners"].includes(k) ? v === "true" : ["propertyTypes", "furnishing"].includes(k) ? v.split(",") : v;
+        if (k === "page" || k === "view") continue;
+        filters[k] =  ["minPrice", "maxPrice", "minBedrooms", "qualifyScore", "minHomeRating", "minOwnerRating", "north", "south", "east", "west"].includes(k) ? Number(v) : ["petsAllowed", "includeUnrated", "includeUnratedOwners"].includes(k) ? v === "true" : ["propertyTypes", "furnishing"].includes(k) ? v.split(",") : v;
       }
-      const name = [params.city, params.q, params.minBedrooms && `${params.minBedrooms}+ BHK`, params.kind === "SALE" ? "buy" : "rent"].filter(Boolean).join(" · ") || "My search";
+      const name = [params.city, params.q, params.north && "map area", params.minBedrooms && `${params.minBedrooms}+ BHK`, params.kind === "SALE" ? "buy" : "rent"].filter(Boolean).join(" · ") || "My search";
       return api("/saved-searches", { method: "POST", json: { name, filters } });
     },
     onSuccess: () => setSaved(true),

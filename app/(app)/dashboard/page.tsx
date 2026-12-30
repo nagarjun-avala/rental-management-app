@@ -110,7 +110,8 @@ function Dashboard() {
   const tickets = useTickets();
   const credit = useCredit(home?.id);
   const toQuery = (f: Record<string, unknown>) =>
-    new URLSearchParams(Object.entries(f).map(([k, v]) => [k, Array.isArray(v) ? v.join(",") : String(v)])).toString();
+    // A saved map area opens on the map.
+    new URLSearchParams([...Object.entries(f).map(([k, v]) => [k, Array.isArray(v) ? v.join(",") : String(v)]), ...(f.north != null ? [["view", "map"]] : [])]).toString();
   const nowMin = useClientNow();
   const today = nowMin === null ? "\u00a0" : new Date(nowMin * 60_000).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
 

@@ -1,5 +1,7 @@
 import { Suspense } from "react";
-import type { ListingDTO, Paginated } from "@/contracts";
+import { MAP_PIN_LIMIT, type ListingDTO, type ListingMapDTO, type Paginated } from "@/contracts";
+import { SearchMap } from "@/components/map";
+import { ListIcon, MapIcon } from "lucide-react";
 import { ListingCard } from "@/components/ListingCard";
 import { ButtonLink, Empty, Page, PageTitle } from "@/components/common";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
@@ -44,7 +46,18 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
   const params: Record<string, string> = {};
   for (const [k, v] of Object.entries(sp)) if (typeof v === "string" && v) params[k] = v;
   params.kind ??= "RENT";
-  const res = await serverGet<Paginated<ListingDTO>>(`/listings?${new URLSearchParams(params)}`, 0);
+  const onMap = params.view === "map";
+  const [res, map] = await Promise.all([
+    serverGet<Paginated<ListingDTO>>(`/listings?${new URLSearchParams(params)}`, 0),
+    onMap ? serverGet<ListingMapDTO>(`/listings/map?${new URLSearchParams(params)}`, 0) : Promise.resolve(null),
+  ]);
+  const viewLink = (view: "list" | "map") => {
+    const q = new URLSearchParams(params);
+    q.delete("page");
+    if (view === "map") q.set("view", "map");
+    else for (const k of ["view", "north", "south", "east", "west"]) q.delete(k);
+    return `/search?${q}`;
+  };
   const page = Number(params.page ?? 1);
   const pageLink = (p: number) => `/search?${new URLSearchParams({ ...params, page: String(p) })}`;
   const what = params.kind === "SALE" ? "Homes for sale" : "Homes for rent";
@@ -54,14 +67,34 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
       <PageTitle
         eyebrow="Find a home"
         title={`${what}${params.city ? ` in ${params.city}` : ""}`}
-        sub={res.ok ? `${res.data.total} ${res.data.total === 1 ? "home matches" : "homes match"}` : " "}
-        action={<SortSelect params={params} />}
+        sub={res.ok ? `${res.data.total} ${res.data.total === 1 ? "home matches" : "homes match"}${params.north ? " in this map area" : ""}` : " "}
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex rounded-[10px] bg-muted p-1" role="group" aria-label="Show results as">
+              <ButtonLink size="sm" variant={onMap ? "ghost" : "outline"} className={onMap ? "text-muted-foreground" : "bg-card"} href={viewLink("list")} aria-current={!onMap || undefined}><ListIcon /> List</ButtonLink>
+              <ButtonLink size="sm" variant={onMap ? "outline" : "ghost"} className={onMap ? "bg-card" : "text-muted-foreground"} href={viewLink("map")} aria-current={onMap || undefined}><MapIcon /> Map</ButtonLink>
+            </div>
+            <SortSelect params={params} />
+          </div>
+        }
       />
       <div className="flex flex-wrap items-start gap-6">
         <aside className="min-w-0 flex-[0_1_280px]">
           <Filters params={params} />
         </aside>
-        <section className="min-w-0 flex-[1_1_600px]">
+        <section className="flex min-w-0 flex-[1_1_600px] flex-col gap-5">
+          {map && (map.ok ? (
+            <>
+              <SearchMap pins={map.data.pins} params={params} limited={map.data.total > MAP_PIN_LIMIT} />
+              {map.data.unpinned > 0 && (
+                <p className="-mt-2 text-[13px] text-muted-foreground">
+                  {map.data.unpinned === 1 ? "1 matching home has" : `${map.data.unpinned} matching homes have`} no map pin yet, so {map.data.unpinned === 1 ? "it shows" : "they show"} in the list only.
+                </p>
+              )}
+            </>
+          ) : (
+            <Empty>The map is unavailable right now. The list below still works.</Empty>
+          ))}
           {!res.ok ? (
             <Empty>{res.status === 400 ? "Some filters look wrong. Adjust them and try again." : "Search is unavailable right now."}</Empty>
           ) : res.data.items.length ? (

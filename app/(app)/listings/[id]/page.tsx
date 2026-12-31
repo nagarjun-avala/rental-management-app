@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AreaMap } from "@/components/map";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatINR, label, type HomeReviewsDTO, type ListingDTO } from "@/contracts";
@@ -114,6 +115,13 @@ export default async function ListingPage({ params }: Props) {
               <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                 {p.amenities.map((a) => <span key={a} className="flex items-center gap-2"><CheckIcon className="size-4 text-good-fg" />{a}</span>)}
               </div>
+            </Panel>
+          )}
+
+          {p.latitude != null && p.longitude != null && (
+            <Panel className="gap-3">
+              <PanelTitle sub="The circle shows the area. The owner shares the exact address once you're in touch.">Where it is</PanelTitle>
+              <AreaMap latitude={p.latitude} longitude={p.longitude} />
             </Panel>
           )}
 

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
@@ -45,6 +46,8 @@ export function Filters({ params }: { params: Record<string, string> }) {
       if (v) q.set(key, v);
     }
     if (params.sort) q.set("sort", params.sort);
+    // Keep the map view and its area when filters change.
+    for (const key of ["view", "north", "south", "east", "west"]) if (params[key]) q.set(key, params[key]);
     for (const key of ["minPrice", "maxPrice"]) {
       const v = Number(fd.get(key));
       if (v > 0) q.set(key, String(rupeesToPaise(v)));
@@ -71,10 +74,10 @@ export function Filters({ params }: { params: Record<string, string> }) {
     mutationFn: () => {
       const filters: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(params)) {
-        if (k === "page") continue;
-        filters[k] =  ["minPrice", "maxPrice", "minBedrooms", "qualifyScore", "minHomeRating", "minOwnerRating"].includes(k) ? Number(v) : ["petsAllowed", "includeUnrated", "includeUnratedOwners"].includes(k) ? v === "true" : ["propertyTypes", "furnishing"].includes(k) ? v.split(",") : v;
+        if (k === "page" || k === "view") continue;
+        filters[k] =  ["minPrice", "maxPrice", "minBedrooms", "qualifyScore", "minHomeRating", "minOwnerRating", "north", "south", "east", "west"].includes(k) ? Number(v) : ["petsAllowed", "includeUnrated", "includeUnratedOwners"].includes(k) ? v === "true" : ["propertyTypes", "furnishing"].includes(k) ? v.split(",") : v;
       }
-      const name = [params.city, params.q, params.minBedrooms && `${params.minBedrooms}+ BHK`, params.kind === "SALE" ? "buy" : "rent"].filter(Boolean).join(" · ") || "My search";
+      const name = [params.city, params.q, params.north && "map area", params.minBedrooms && `${params.minBedrooms}+ BHK`, params.kind === "SALE" ? "buy" : "rent"].filter(Boolean).join(" · ") || "My search";
       return api("/saved-searches", { method: "POST", json: { name, filters } });
     },
     onSuccess: () => setSaved(true),
@@ -179,6 +182,15 @@ export function Filters({ params }: { params: Record<string, string> }) {
         <Button variant="outline" disabled={save.isPending || saved} onClick={() => save.mutate()}>
           {saved ? "Search saved" : "Save this search"}
         </Button>
+      )}
+      {user && (
+        <p className="-mt-2 text-xs text-muted-foreground">
+          {saved ? (
+            <>Saved. We&apos;ll let you know when a new home matches. Manage alerts on your <Link href="/dashboard" className="underline">dashboard</Link>.</>
+          ) : (
+            "Get an alert when a new home matches these filters."
+          )}
+        </p>
       )}
       {save.error && <p className="text-xs text-bad-fg">{save.error.message}</p>}
     </form>

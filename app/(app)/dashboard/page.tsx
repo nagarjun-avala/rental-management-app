@@ -10,6 +10,7 @@ import { ButtonLink, Callout, Panel, PanelTitle, Empty, LoadingRows, Page, PageT
 import { AmountSkeleton, LinesSkeleton, StatValueSkeleton } from "@/components/loading";
 import { Button } from "@/components/ui/button";
 import { QuickSearch } from "@/components/QuickSearch";
+import { NewYear2027 } from "@/components/new-year-2027";
 import { api } from "@/lib/api";
 import { isUpcoming, useLeases } from "@/lib/leases";
 import { RequireAuth, useAuth } from "@/lib/auth";
@@ -134,6 +135,7 @@ function Dashboard() {
           )
         }
       />
+      <NewYear2027 message="Wishing you a happy home and a great year ahead." />
 
       {offers.map((l) => (
         <Callout key={l.id} className="flex flex-wrap items-center justify-between gap-3 border border-primary text-[15px]">
